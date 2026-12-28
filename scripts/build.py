@@ -235,7 +235,7 @@ def construir():
 <meta name="description" content="Antología archivística de material de arquitectura panameña.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&display=swap"><style>{estilo}</style></head><body>
 <!-- Esta página se genera sola desde items/ con scripts/build.py. No la edites a mano: cambia las fichas. -->
-<header><nav aria-label="Principal"><a href="#inicio" aria-current=page>Catálogo</a><a href="#nueva">Nueva ficha</a><a href="#pendientes">Pendientes</a><a href="#etiquetas">Etiquetas</a><a href="#derechos">Derechos</a><a href="#acerca">Acerca</a></nav></header>
+<header><nav aria-label="Principal"><a href="#inicio" aria-current=page>Catálogo</a><a href="#pendientes">Pendientes</a><a href="#etiquetas">Etiquetas</a><a href="#derechos">Derechos</a><a href="#acerca">Acerca</a></nav></header>
 <main id="v-inicio" data-t="Modernistmo"><div class="indice"><aside><h1>Modernistmo</h1><p>Antología archivística de material de arquitectura panameña.</p>
 <label for="buscar">Buscar</label><input id="buscar" type="search" placeholder="Título, autor, lugar, tema">
 <h2>Tipo</h2><div class="tipos">{tipos}</div><h2>Año</h2><div class="anios">{''.join(filas)}</div></aside>
@@ -244,19 +244,6 @@ def construir():
 <p class="aviso">{n} {"pieza catalogada" if n == 1 else "piezas catalogadas"}. Los datos que faltan aparecen como pendientes. Descarga el catálogo en <a href="catalogo.csv">CSV</a> o <a href="catalogo.json">JSON</a>.</p></section></div></main>
 {''.join(vistas)}
 <main id="v-pendientes" data-t="Pendientes" hidden><div class="texto"><h1>Pendientes</h1><p>Cuántas fichas tienen cada dato.</p><ul class="barras">{barras}</ul><h2>Qué falta en cada ficha</h2><ul class="faltan">{faltan}</ul></div></main>
-<main id="v-nueva" data-t="Nueva ficha" hidden><div class="nueva"><form id="nueva-f" data-repo="{e(REPO)}"><h1>Nueva ficha</h1><p>Solo el título y el tipo son obligatorios. Lo demás puede quedar pendiente.</p>
-<div class="dos"><div><label for="f-id">Número</label><input id="f-id" type="text" inputmode="numeric" value="{siguiente}"></div>
-<div><label for="f-tipo">Tipo</label><select id="f-tipo">{opciones}</select></div></div>
-<div><label for="f-titulo">Título</label><input id="f-titulo" type="text"></div><div class="dos"><div><label for="f-fecha">Fecha</label><input id="f-fecha" type="text"><small>1954, ca. 1950 o 1953-1959</small></div><div><label for="f-autor">Autor</label><input id="f-autor" type="text"></div></div>
-<div><label for="f-lugar">Lugar</label><input id="f-lugar" type="text"></div><div><label for="f-descripcion">Descripción</label><textarea id="f-descripcion" rows="3"></textarea><small>Qué es y qué muestra. Si el reverso está en blanco, anótalo.</small></div>
-<div><label for="f-procedencia">Procedencia</label><input id="f-procedencia" type="text"><small>De quién o de qué archivo viene</small></div>
-<div class="dos"><div><label for="f-formato">Formato</label><input id="f-formato" type="text"><small>Papel vegetal, copia heliográfica, negativo</small></div><div><label for="f-dimensiones">Dimensiones</label><input id="f-dimensiones" type="text"><small>Alto × ancho, en cm</small></div></div>
-<div class="dos"><div><label for="f-derechos">Derechos</label><select id="f-derechos"><option value="">Pendiente</option>{opciones_derechos}</select><small>Mira la página <a href="#derechos">Derechos</a> si dudas</small></div>
-<div><label for="f-derechos-detalle">Detalle de derechos</label><input id="f-derechos-detalle" type="text"><small>Quién dio el permiso o qué licencia trae, p. ej. CC BY-SA 4.0</small></div></div>
-<div><label for="f-enlace">Dónde verla</label><input id="f-enlace" type="url" inputmode="url"><small>Dirección https de la institución o página que guarda la pieza</small></div>
-<div class="dos"><div><label for="f-ubicacion">Ubicación física</label><input id="f-ubicacion" type="text"><small>Caja 2, carpeta 5</small></div><div><label for="f-temas">Temas</label><input id="f-temas" type="text"><small>Separados por comas</small></div></div>
-<div><label for="f-imagenes">Imágenes</label><input id="f-imagenes" type="text"><small>Separadas por comas. commons:Nombre.jpg, ia:identificador, una dirección https o imagenes/{siguiente}.jpg si la subes al repositorio</small></div><div><label for="f-notas">Notas</label><textarea id="f-notas" rows="3"></textarea><small>Dudas, atribuciones, fuentes</small></div></form>
-<section class="salida"><h2 id="nombre">items/{siguiente}.md</h2><pre id="md" tabindex="0"></pre><p><button type="button" id="copiar">Copiar ficha</button><a id="github" hidden>Crear en GitHub</a></p><p id="msg" role="status">Escribe un título para empezar.</p></section></div></main>
 <main id="v-derechos" data-t="Derechos" hidden><div class="texto"><h1>Derechos</h1>
 <p>Tener el original o una copia de una pieza no da derecho a publicarla. Eso depende de quién la hizo y de cuándo murió. Esta página es una guía práctica, no asesoría legal.</p>
 <h2>Las opciones de cada ficha</h2><dl>

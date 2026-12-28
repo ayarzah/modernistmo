@@ -9,10 +9,12 @@ se arman solos a partir de esas fichas.
 
 ## Agregar una ficha
 
-1. Abre el sitio y entra en **Nueva ficha**.
-2. Llena lo que sepas. Solo el título y el tipo son obligatorios.
-3. Pulsa **Crear en GitHub**. Se abre GitHub con la ficha ya escrita.
-4. Baja y pulsa el botón verde **Commit changes** (dos veces, si lo vuelve a pedir).
+El formulario de **Nueva ficha** no está en el sitio público. Hay dos formas:
+
+1. **Desde la página de Claude del archivo:** llena el formulario, pulsa
+   **Crear en GitHub** y luego el botón verde **Commit changes**.
+2. **Desde el chat con Claude:** pásale los datos de la pieza (y sus fotos, si las
+   hay) y Claude sube la ficha a `items/` y las imágenes a `imagenes/`.
 
 En uno o dos minutos el sitio se actualiza solo.
 
