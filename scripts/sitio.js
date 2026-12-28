@@ -37,6 +37,14 @@ if ($('nueva-f')) {
     $('github').hidden = falta || !repo;
     if (repo) $('github').href = 'https://github.com/' + repo + '/new/main/items?filename=' + id + '.md&value=' + encodeURIComponent(t);
   };
+  // Obra propia lleva por defecto la licencia del archivo.
+  const LIC = 'CC BY-NC 4.0';
+  $('f-derechos').addEventListener('change', () => {
+    const d = $('f-derechos-detalle');
+    if ($('f-derechos').value === 'Obra propia' && !d.value.trim()) d.value = LIC;
+    else if ($('f-derechos').value !== 'Obra propia' && d.value.trim() === LIC) d.value = '';
+    armar();
+  });
   $('nueva-f').addEventListener('input', armar);
   $('nueva-f').addEventListener('submit', ev => ev.preventDefault());
   $('copiar').addEventListener('click', async () => {

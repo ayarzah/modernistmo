@@ -260,7 +260,7 @@ def construir():
 <main id="v-derechos" data-t="Derechos" hidden><div class="texto"><h1>Derechos</h1>
 <p>Tener el original o una copia de una pieza no da derecho a publicarla. Eso depende de quién la hizo y de cuándo murió. Esta página es una guía práctica, no asesoría legal.</p>
 <h2>Las opciones de cada ficha</h2><dl>
-<dt>Obra propia</dt><dd>La hizo el autor del archivo, que puede publicarla.</dd>
+<dt>Obra propia</dt><dd>La hizo Héctor Ayarza, autor del archivo. Se publica bajo licencia <a href="https://creativecommons.org/licenses/by-nc/4.0/deed.es">CC BY-NC 4.0</a>: cualquiera puede usarla citando al autor y sin fines comerciales.</dd>
 <dt>Dominio público</dt><dd>En Panamá, una obra queda libre 70 años después de la muerte de su autor, contados desde el 1 de enero siguiente (Ley 64 de 2012). Una obra anónima queda libre 70 años después de publicada.</dd>
 <dt>Con permiso</dt><dd>El autor o sus herederos autorizaron publicarla. La ficha dice quién.</dd>
 <dt>Licencia de la fuente</dt><dd>Viene de Wikimedia Commons, Internet Archive u otro sitio que la publica con una licencia. Se usa tal como la trae, y la ficha copia esa licencia.</dd>
@@ -270,6 +270,7 @@ def construir():
 <p>Si eres autor o heredero de una pieza de este archivo y quieres que se corrija algo, escribe al responsable del archivo.</p></div></main>
 <main id="v-acerca" data-t="Acerca" hidden><div class="texto"><h1>Acerca del archivo</h1><p>Este archivo reúne material sobre arquitectura en Panamá: planos, fotografías, documentos, libros y expedientes de proyecto. Cada pieza tiene un número, una ficha y un lugar físico donde se guarda.</p><h2>Cómo se cataloga</h2><p>Cada ficha es un archivo de texto. Lo que no se sabe se deja vacío y aparece en la página de pendientes. Una fecha estimada se escribe con «ca.» delante; una atribución dudosa se explica en las notas.</p><h2>Qué se publica</h2><p>Solo material que puede ser público. Tener el objeto no equivale a tener sus derechos, así que cada ficha indica su situación.</p><h2>Si el sitio deja de actualizarse</h2><p>Las fichas están en texto simple y se pueden copiar completas. El catálogo también se descarga como <a href="catalogo.csv">CSV</a> y <a href="catalogo.json">JSON</a>. Con esos archivos, cualquier persona puede reconstruirlo.</p></div></main>
 <main id="v-etiquetas" data-t="Etiquetas" hidden><div class="etiquetas"><h1>Etiquetas</h1><p>Para imprimir, recortar y guardar junto a cada pieza. Así, quien encuentre la caja también encuentra la ficha.</p><ul>{etiquetas}</ul></div></main>
+<footer><p>Las obras de Héctor Ayarza en este archivo se publican bajo licencia <a href="https://creativecommons.org/licenses/by-nc/4.0/deed.es">CC BY-NC 4.0</a>. Las piezas de otros autores llevan sus propios derechos, indicados en cada ficha.</p></footer>
 <script>{guion}</script>
 </body></html>
 """

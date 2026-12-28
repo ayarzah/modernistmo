@@ -30,6 +30,12 @@ En el campo `imagenes` de una ficha, separadas por comas:
 - una dirección que empiece con `https://`
 - `imagenes/0001.jpg` para una imagen subida a la carpeta [`imagenes`](imagenes) de este repositorio
 
+## Licencia
+
+Las obras de Héctor Ayarza en este archivo se publican bajo licencia
+[CC BY-NC 4.0](LICENSE). Las piezas de otros autores llevan sus propios derechos,
+indicados en cada ficha.
+
 ## Cómo está hecho
 
 - `items/` las fichas (lo único que se edita a mano)
