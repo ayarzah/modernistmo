@@ -246,8 +246,9 @@ def construir():
         vista_nueva = NUEVA.format(e=e, REPO=REPO, siguiente=siguiente, opciones=opciones, opciones_derechos=opciones_derechos) if privado else ""
         vista_pend = PEND.format(barras=barras, faltan=faltan) if privado else ""
         extra = EXTRA_PRIVADO if privado else ""
+        meta_busqueda = '<meta name="claude:search" content="Catálogo en línea de un archivo de arquitectura panameña. Se busca y filtra por tipo y por década, se abre la ficha de cada pieza y se redactan fichas nuevas. Página blanca y sobria; acervo, small archive.">' if privado else ""
         return f"""<!DOCTYPE html>
-<html lang="es"><head><meta charset="utf-8"><title>Modernistmo</title><meta name="viewport" content="width=device-width">
+<html lang="es"><head><meta charset="utf-8"><title>Modernistmo</title>{meta_busqueda}<meta name="viewport" content="width=device-width">
 <meta name="description" content="Antología archivística de material de arquitectura panameña.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&display=swap"><style>{estilo}</style></head><body>
 <!-- Esta página se genera sola desde items/ con scripts/build.py. No la edites a mano: cambia las fichas. -->
