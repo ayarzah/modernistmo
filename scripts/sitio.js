@@ -47,6 +47,6 @@ if ($('nueva-f')) {
 }
 // Vistas: cada sección se abre por su dirección (#pieza-0001, #nueva, …).
 const vistas = all('main');
-const ir = () => { const k = location.hash.slice(1) || 'inicio', m = $('v-' + k) || vistas[0]; vistas.forEach(x => x.hidden = x !== m); document.title = m.dataset.t === 'Archivo Ayarza' ? 'Archivo Ayarza' : m.dataset.t + ' · Archivo Ayarza'; all('header a').forEach(a => a.hash === '#' + m.id.slice(2) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')); scrollTo(0, 0); };
+const ir = () => { const k = location.hash.slice(1) || 'inicio', m = $('v-' + k) || vistas[0]; vistas.forEach(x => x.hidden = x !== m); document.title = m.dataset.t === 'Modernistmo' ? 'Modernistmo' : m.dataset.t + ' · Modernistmo'; all('header a').forEach(a => a.hash === '#' + m.id.slice(2) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')); scrollTo(0, 0); };
 addEventListener('hashchange', ir); ir();
 }

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Arma el sitio del Archivo Ayarza a partir de las fichas en items/.
+"""Arma el sitio de Modernistmo a partir de las fichas en items/.
 
 Lee cada items/NNNN.md y escribe, en la raíz del repositorio:
   index.html     el catálogo completo (una sola página)
@@ -112,7 +112,7 @@ def linea_corta(f):
 
 
 def cita(f):
-    return f'{f["autor"] or "Autor sin identificar"}. ({f["fecha"] or "s. f."}). {f["titulo"]}. [{f["tipo"]}]. Archivo Ayarza, {f["id"]}.'
+    return f'{f["autor"] or "Autor sin identificar"}. ({f["fecha"] or "s. f."}). {f["titulo"]}. [{f["tipo"]}]. Modernistmo, {f["id"]}.'
 
 
 def falta(f, k):
@@ -194,7 +194,7 @@ def construir():
 
     etiquetas = "".join(
         f'<li><b>{e(f["id"])}</b><strong>{e(f["titulo"])}</strong><span>{e(linea_corta(f))}</span>'
-        f'<span>Ubicación: {e(f["ubicacion"]) if f["ubicacion"] else "________________"}</span><small>Archivo Ayarza</small></li>'
+        f'<span>Ubicación: {e(f["ubicacion"]) if f["ubicacion"] else "________________"}</span><small>Modernistmo</small></li>'
         for f in fichas)
 
     opciones = "".join(f"<option>{t}</option>" for t, _ in TIPOS)
@@ -202,12 +202,12 @@ def construir():
     guion = (RAIZ / "scripts" / "sitio.js").read_text(encoding="utf-8")
 
     pagina = f"""<!DOCTYPE html>
-<html lang="es"><head><meta charset="utf-8"><title>Archivo Ayarza</title><meta name="viewport" content="width=device-width">
+<html lang="es"><head><meta charset="utf-8"><title>Modernistmo</title><meta name="viewport" content="width=device-width">
 <meta name="description" content="Planos, fotos, documentos y libros de arquitectura. Panamá.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&display=swap"><style>{estilo}</style></head><body>
 <!-- Esta página se genera sola desde items/ con scripts/build.py. No la edites a mano: cambia las fichas. -->
 <header><nav aria-label="Principal"><a href="#inicio" aria-current=page>Catálogo</a><a href="#nueva">Nueva ficha</a><a href="#pendientes">Pendientes</a><a href="#etiquetas">Etiquetas</a><a href="#acerca">Acerca</a></nav></header>
-<main id="v-inicio" data-t="Archivo Ayarza"><div class="indice"><aside><h1>Archivo Ayarza</h1><p>Planos, fotos, documentos y libros de arquitectura. Panamá.</p>
+<main id="v-inicio" data-t="Modernistmo"><div class="indice"><aside><h1>Modernistmo</h1><p>Planos, fotos, documentos y libros de arquitectura. Panamá.</p>
 <label for="buscar">Buscar</label><input id="buscar" type="search" placeholder="Título, autor, lugar, tema">
 <h2>Tipo</h2><div class="tipos">{tipos}</div><h2>Año</h2><div class="anios">{''.join(filas)}</div></aside>
 <section aria-label="Piezas"><div class="barra"><p id="cuenta" aria-live="polite">{n} {"pieza" if n == 1 else "piezas"}</p><button type="button" id="limpiar" hidden>Quitar filtros</button></div>
