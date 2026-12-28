@@ -57,4 +57,31 @@ if ($('nueva-f')) {
 const vistas = all('main');
 const ir = () => { const k = location.hash.slice(1) || 'inicio', m = $('v-' + k) || vistas[0]; vistas.forEach(x => x.hidden = x !== m); document.title = m.dataset.t === 'Modernistmo' ? 'Modernistmo' : m.dataset.t + ' · Modernistmo'; all('header a').forEach(a => a.hash === '#' + m.id.slice(2) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')); scrollTo(0, 0); };
 addEventListener('hashchange', ir); ir();
+
+// Visor de imágenes a pantalla completa: flechas, teclado y gesto de deslizar.
+{
+  const visor = $('visor');
+  if (visor) {
+    let fotos = [], i = 0, antes = null, x0 = null;
+    const mostrar = () => { $('visor-img').src = fotos[i]; $('visor-ant').hidden = $('visor-sig').hidden = fotos.length < 2; };
+    const mover = d => { i = (i + d + fotos.length) % fotos.length; mostrar(); };
+    const cerrar = () => { visor.hidden = true; $('visor-img').removeAttribute('src'); document.body.style.overflow = ''; if (antes) antes.focus(); };
+    all('.galeria .ver').forEach(b => b.addEventListener('click', () => {
+      const grupo = [...b.closest('.galeria').querySelectorAll('.ver img')];
+      fotos = grupo.map(im => im.currentSrc || im.src); i = grupo.indexOf(b.querySelector('img'));
+      antes = b; visor.hidden = false; document.body.style.overflow = 'hidden'; mostrar(); $('visor-cerrar').focus();
+    }));
+    $('visor-ant').addEventListener('click', () => mover(-1));
+    $('visor-sig').addEventListener('click', () => mover(1));
+    $('visor-cerrar').addEventListener('click', cerrar);
+    visor.addEventListener('click', ev => { if (ev.target === visor) cerrar(); });
+    addEventListener('keydown', ev => {
+      if (visor.hidden) return;
+      if (ev.key === 'Escape') cerrar(); else if (ev.key === 'ArrowLeft') mover(-1); else if (ev.key === 'ArrowRight') mover(1);
+    });
+    visor.addEventListener('touchstart', ev => { x0 = ev.touches[0].clientX; }, {passive: true});
+    visor.addEventListener('touchend', ev => { if (x0 === null) return; const dx = ev.changedTouches[0].clientX - x0; if (Math.abs(dx) > 40) mover(dx < 0 ? 1 : -1); x0 = null; });
+    addEventListener('hashchange', () => { if (!visor.hidden) cerrar(); });
+  }
+}
 }
