@@ -1,0 +1,219 @@
+[
+  {
+    "id": "0001",
+    "titulo": "Iglesia Episcopal de Cristo (Christ Church by-the-Sea)",
+    "fecha": "ca. 1912",
+    "tipo": "Foto",
+    "autor": "",
+    "lugar": "Colón",
+    "descripcion": "Vista de la iglesia de piedra en Colón, dedicada en 1865.",
+    "procedencia": "Probablemente publicada en Panama Guide, de John O. Collins (1912)",
+    "formato": "",
+    "dimensiones": "",
+    "derechos": "",
+    "ubicacion": "",
+    "temas": [
+      "iglesia",
+      "zona atlántica"
+    ],
+    "imagenes": [],
+    "notas": "La procedencia es probable, no confirmada: falta comparar la imagen con el ejemplar digitalizado."
+  },
+  {
+    "id": "0002",
+    "titulo": "Plano general del puesto de mando de Quarry Heights",
+    "fecha": "1940",
+    "tipo": "Plano",
+    "autor": "",
+    "lugar": "Cerro Ancón, Ciudad de Panamá",
+    "descripcion": "Plano con anotaciones a mano: «Copy No. 2 to C of E 9/13/40» y «1st Ind. 665.2».",
+    "procedencia": "",
+    "formato": "Copia digital",
+    "dimensiones": "",
+    "derechos": "",
+    "ubicacion": "",
+    "temas": [
+      "Zona del Canal",
+      "túnel"
+    ],
+    "imagenes": [],
+    "notas": "Identificación probable, basada en las anotaciones. El original está por localizar; pistas: NARA, Record Groups 77 y 338."
+  },
+  {
+    "id": "0003",
+    "titulo": "Ricardo J. Bermúdez – 100 años",
+    "fecha": "2015",
+    "tipo": "Libro",
+    "autor": "Héctor Ayarza",
+    "lugar": "Panamá",
+    "descripcion": "Libro del proyecto MODERNISTMO sobre el arquitecto Ricardo J. Bermúdez.",
+    "procedencia": "",
+    "formato": "Impreso",
+    "dimensiones": "",
+    "derechos": "",
+    "ubicacion": "",
+    "temas": [
+      "movimiento moderno",
+      "MODERNISTMO"
+    ],
+    "imagenes": [],
+    "notas": ""
+  },
+  {
+    "id": "0004",
+    "titulo": "Centro de interpretación de manglares y humedales de la Bahía de Panamá",
+    "fecha": "2017",
+    "tipo": "Documento",
+    "autor": "Héctor Ayarza",
+    "lugar": "Bahía de Panamá",
+    "descripcion": "Trabajo de graduación, Universidad de Panamá.",
+    "procedencia": "",
+    "formato": "",
+    "dimensiones": "",
+    "derechos": "",
+    "ubicacion": "",
+    "temas": [
+      "humedales",
+      "tesis"
+    ],
+    "imagenes": [],
+    "notas": ""
+  },
+  {
+    "id": "0005",
+    "titulo": "Museo itinerante para el MAC Panamá",
+    "fecha": "2019",
+    "tipo": "Expediente",
+    "autor": "Héctor Ayarza",
+    "lugar": "Panamá",
+    "descripcion": "Museo en dos contenedores de 20 pies. Diseño y ejecución.",
+    "procedencia": "",
+    "formato": "",
+    "dimensiones": "",
+    "derechos": "",
+    "ubicacion": "",
+    "temas": [
+      "museografía",
+      "contenedores"
+    ],
+    "imagenes": [],
+    "notas": ""
+  },
+  {
+    "id": "0006",
+    "titulo": "Fábrica artesanal de jabones",
+    "fecha": "2019",
+    "tipo": "Expediente",
+    "autor": "Héctor Ayarza",
+    "lugar": "Santa Fe, Darién",
+    "descripcion": "Proyecto construido.",
+    "procedencia": "",
+    "formato": "",
+    "dimensiones": "",
+    "derechos": "",
+    "ubicacion": "",
+    "temas": [
+      "Darién"
+    ],
+    "imagenes": [],
+    "notas": ""
+  },
+  {
+    "id": "0007",
+    "titulo": "Nuevo Centro Pastoral de Santa Fe",
+    "fecha": "2020",
+    "tipo": "Expediente",
+    "autor": "Héctor Ayarza",
+    "lugar": "Santa Fe, Darién",
+    "descripcion": "Proyecto desarrollado con diseño participativo.",
+    "procedencia": "",
+    "formato": "",
+    "dimensiones": "",
+    "derechos": "",
+    "ubicacion": "",
+    "temas": [
+      "Darién",
+      "diseño participativo"
+    ],
+    "imagenes": [],
+    "notas": ""
+  },
+  {
+    "id": "0008",
+    "titulo": "Albergue de buzos en Pixvae",
+    "fecha": "2020",
+    "tipo": "Expediente",
+    "autor": "Héctor Ayarza; Jong Hwa-Lee",
+    "lugar": "Pixvae",
+    "descripcion": "Proyecto construido, diseñado en coautoría.",
+    "procedencia": "",
+    "formato": "",
+    "dimensiones": "",
+    "derechos": "",
+    "ubicacion": "",
+    "temas": [
+      "coautoría"
+    ],
+    "imagenes": [],
+    "notas": ""
+  },
+  {
+    "id": "0009",
+    "titulo": "Cabaña en El Valle de Antón",
+    "fecha": "2021",
+    "tipo": "Expediente",
+    "autor": "Héctor Ayarza; Jong Hwa-Lee",
+    "lugar": "El Valle de Antón",
+    "descripcion": "Proyecto construido, diseñado en coautoría.",
+    "procedencia": "",
+    "formato": "",
+    "dimensiones": "",
+    "derechos": "",
+    "ubicacion": "",
+    "temas": [
+      "coautoría",
+      "vivienda"
+    ],
+    "imagenes": [],
+    "notas": ""
+  },
+  {
+    "id": "0010",
+    "titulo": "Casa La Hermina",
+    "fecha": "2026",
+    "tipo": "Expediente",
+    "autor": "Héctor Ayarza",
+    "lugar": "San Carlos",
+    "descripcion": "Diseño conceptual, abril a junio de 2026. No construido.",
+    "procedencia": "",
+    "formato": "",
+    "dimensiones": "",
+    "derechos": "",
+    "ubicacion": "",
+    "temas": [
+      "vivienda",
+      "no construido"
+    ],
+    "imagenes": [],
+    "notas": ""
+  },
+  {
+    "id": "0011",
+    "titulo": "Centro de investigación de felinos",
+    "fecha": "",
+    "tipo": "Expediente",
+    "autor": "Estudio Garúa",
+    "lugar": "Llano Cartí",
+    "descripcion": "Diseño y documentos de construcción para la Fundación Yaguará Panamá.",
+    "procedencia": "",
+    "formato": "",
+    "dimensiones": "",
+    "derechos": "",
+    "ubicacion": "",
+    "temas": [
+      "investigación"
+    ],
+    "imagenes": [],
+    "notas": ""
+  }
+]

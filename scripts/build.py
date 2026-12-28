@@ -1,0 +1,248 @@
+#!/usr/bin/env python3
+"""Arma el sitio del Archivo Ayarza a partir de las fichas en items/.
+
+Lee cada items/NNNN.md y escribe, en la raíz del repositorio:
+  index.html     el catálogo completo (una sola página)
+  catalogo.csv   el catálogo en una tabla
+  catalogo.json  el catálogo en JSON
+
+Uso: python3 scripts/build.py
+No necesita nada instalado aparte de Python 3.
+"""
+import csv
+import html
+import json
+import os
+import re
+from pathlib import Path
+
+RAIZ = Path(__file__).resolve().parent.parent
+REPO = os.environ.get("GITHUB_REPOSITORY", "ayarzah/Archivero-de-Modernistmo")
+
+CAMPOS = ["titulo", "fecha", "tipo", "autor", "lugar", "descripcion", "procedencia",
+          "formato", "dimensiones", "derechos", "ubicacion", "temas", "imagenes"]
+NOMBRES = {"titulo": "Título", "fecha": "Fecha", "tipo": "Tipo", "autor": "Autor", "lugar": "Lugar",
+           "descripcion": "Descripción", "procedencia": "Procedencia", "formato": "Formato",
+           "dimensiones": "Dimensiones", "derechos": "Derechos", "ubicacion": "Ubicación física",
+           "temas": "Temas", "imagenes": "Imágenes"}
+EN_FICHA = ["fecha", "tipo", "autor", "lugar", "procedencia", "formato", "dimensiones",
+            "derechos", "ubicacion", "temas"]
+TIPOS = [("Plano", "Planos"), ("Foto", "Fotos"), ("Documento", "Documentos"),
+         ("Libro", "Libros"), ("Expediente", "Expedientes")]
+
+DIBUJOS = {
+    "Foto": '<path class="h" d="M34 24h132v104H34z"/><path class="p" d="M44 34h112v76H44z"/><path d="M44 96l32-28 22 18 20-14 38 28"/>',
+    "Plano": '<path class="h" d="M22 28h156v98H22z"/><path d="M28 34h144v86H28zM128 100h44M128 100v20M128 110h44"/><path d="M48 52h62v48H48zM80 52v28M48 80h20M92 80h18M80 100v-8"/>',
+    "Libro": '<path class="h" d="M60 16h80v118H60z"/><path class="p" d="M60 16h12v118H60z"/><path d="M84 42h44M84 52h30"/>',
+    "Documento": '<path class="h" d="M58 14h84v122H58z"/><path d="M70 34h42M70 50h60M70 60h60M70 70h60M70 80h48M70 98h60M70 108h34"/>',
+    "Expediente": '<path class="p" d="M28 30h52l8 12h84v84H28z"/><path class="h" d="M38 36h124v60H38z"/><path class="h" d="M28 54h144v72H28z"/>',
+}
+
+e = lambda s: html.escape(str(s), quote=True)
+
+
+def valor(crudo):
+    """Lee el valor de un campo: texto entre comillas, lista entre corchetes o texto suelto."""
+    crudo = crudo.strip()
+    if not crudo:
+        return ""
+    if crudo[0] in '"[':
+        try:
+            return json.loads(crudo)
+        except ValueError:
+            pass
+    if crudo[0] == "[" and crudo[-1] == "]":
+        return [x.strip().strip("\"'") for x in crudo[1:-1].split(",") if x.strip()]
+    return crudo.strip("\"'")
+
+
+def leer(ruta):
+    texto = ruta.read_text(encoding="utf-8").replace("\r\n", "\n")
+    m = re.match(r"---\n(.*?)\n---\n?(.*)", texto, re.S)
+    if not m:
+        raise SystemExit(f"{ruta.name}: falta el bloque entre líneas ---")
+    ficha = {k: "" for k in CAMPOS}
+    for linea in m.group(1).split("\n"):
+        if ":" in linea and not linea.startswith((" ", "#")):
+            k, v = linea.split(":", 1)
+            ficha[k.strip()] = valor(v)
+    for k in ("temas", "imagenes"):
+        v = ficha.get(k) or []
+        ficha[k] = [v] if isinstance(v, str) else [str(x) for x in v]
+    for k in CAMPOS[:11]:
+        ficha[k] = str(ficha.get(k) or "").strip()
+    ficha["id"] = ruta.stem
+    ficha["notas"] = m.group(2).strip()
+    return ficha
+
+
+def anio(f):
+    m = re.search(r"\b(1[5-9]\d\d|20\d\d)\b", f["fecha"])
+    return int(m.group(1)) if m else None
+
+
+def imagen_url(ref):
+    ref = ref.strip()
+    if ref.startswith("commons:"):
+        return "https://commons.wikimedia.org/wiki/Special:FilePath/" + ref[8:].strip().replace(" ", "_") + "?width=1200"
+    if ref.startswith("ia:"):
+        ident = ref[3:].strip().split("/")[0]
+        return "https://archive.org/services/img/" + ident
+    if ref.startswith("https://"):
+        return ref
+    if re.match(r"^[\w./-]+$", ref) and ".." not in ref:
+        return ref  # archivo dentro del repositorio, p. ej. imagenes/0001.jpg
+    return ""
+
+
+def figura(f, grande=False):
+    urls = [u for u in map(imagen_url, f["imagenes"]) if u]
+    if urls:
+        if grande:
+            imgs = "".join(f'<img src="{e(u)}" alt="{e(f["titulo"])}, imagen {i + 1}" loading="lazy">' for i, u in enumerate(urls))
+        else:
+            imgs = f'<img src="{e(urls[0])}" alt="" loading="lazy">'
+        return f'<div class="fig foto">{imgs}</div>'
+    dib = DIBUJOS.get(f["tipo"], DIBUJOS["Documento"])
+    return f'<div class="fig"><svg viewBox="0 0 200 150" aria-hidden="true">{dib}</svg><span>Sin imagen</span></div>'
+
+
+def linea_corta(f):
+    return f'{f["fecha"] or "Sin fecha"}, {(f["tipo"] or "pieza").lower()}'
+
+
+def cita(f):
+    return f'{f["autor"] or "Autor sin identificar"}. ({f["fecha"] or "s. f."}). {f["titulo"]}. [{f["tipo"]}]. Archivo Ayarza, {f["id"]}.'
+
+
+def falta(f, k):
+    return not f[k]
+
+
+def construir():
+    rutas = sorted((RAIZ / "items").glob("*.md"))
+    fichas = [leer(r) for r in rutas]
+    n = len(fichas)
+    siguiente = str(max([int(f["id"]) for f in fichas if f["id"].isdigit()] or [0]) + 1).zfill(4)
+
+    # Índice de años
+    anios = {}
+    for f in fichas:
+        a = anio(f)
+        anios[a] = anios.get(a, 0) + 1
+    conocidos = [a for a in anios if a]
+    filas = []
+    if conocidos:
+        for d in range(min(conocidos) // 10 * 10, max(conocidos) // 10 * 10 + 1, 10):
+            celdas = []
+            for a in range(d, d + 10):
+                c = anios.get(a)
+                if c:
+                    celdas.append(f'<button type="button" data-anio="{a}" aria-pressed="false" aria-label="{a}, {c} {"pieza" if c == 1 else "piezas"}">{str(a)[2:]}</button>')
+                else:
+                    celdas.append(f"<span>{str(a)[2:]}</span>")
+            filas.append(f"<div><b>{d}</b>{''.join(celdas)}</div>")
+    if None in anios:
+        filas.append('<button type="button" class="sf" data-anio="sf" aria-pressed="false">Sin fecha</button>')
+
+    tipos = "".join(
+        f'<button type="button" data-tipo="{t}" aria-pressed="false">{plural} <small>{sum(f["tipo"] == t for f in fichas)}</small></button>'
+        for t, plural in TIPOS if any(f["tipo"] == t for f in fichas))
+
+    # Tarjetas del catálogo
+    tarjetas = []
+    for f in fichas:
+        buscable = " ".join([f["id"], f["titulo"], f["autor"], f["lugar"], f["descripcion"], " ".join(f["temas"])]).lower()
+        tarjetas.append(
+            f'<li data-tipo="{e(f["tipo"])}" data-anio="{anio(f) or "sf"}" data-t="{e(buscable)}">'
+            f'<a href="#pieza-{e(f["id"])}">{figura(f)}<strong>{e(f["titulo"])}</strong>'
+            f'<span>{e(linea_corta(f))}</span><small>{e(f["id"])}</small></a></li>')
+
+    # Fichas
+    vistas = []
+    for i, f in enumerate(fichas):
+        datos = ""
+        for k in EN_FICHA:
+            v = ", ".join(f[k]) if k == "temas" else f[k]
+            datos += f"<dt>{NOMBRES[k]}</dt>" + (f"<dd>{e(v)}</dd>" if v else "<dd class=falta>Pendiente</dd>")
+        notas = ""
+        if f["notas"]:
+            notas = "<h2>Notas</h2>" + "".join(f"<p>{e(p.strip())}</p>" for p in re.split(r"\n\s*\n", f["notas"]) if p.strip())
+        pie = ""
+        if i > 0:
+            pie += f'<a href="#pieza-{fichas[i - 1]["id"]}">Anterior: {e(fichas[i - 1]["titulo"])}</a>'
+        if i < n - 1:
+            pie += f'<a href="#pieza-{fichas[i + 1]["id"]}">Siguiente: {e(fichas[i + 1]["titulo"])}</a>'
+        editar = f'<p><small><a href="https://github.com/{e(REPO)}/edit/main/items/{e(f["id"])}.md">Corregir esta ficha en GitHub</a></small></p>'
+        vistas.append(
+            f'<main id="v-pieza-{e(f["id"])}" data-t="{e(f["titulo"])}" hidden><article class="ficha">{figura(f, True)}<div>'
+            f'<p class="num">{e(f["id"])}</p><h1>{e(f["titulo"])}</h1><p class="desc">{e(f["descripcion"])}</p>'
+            f'<dl>{datos}</dl>{notas}<h2>Cómo citar</h2><p>{e(cita(f))}</p>{editar}</div></article>'
+            f'<nav class="pie" aria-label="Otras piezas">{pie}</nav></main>')
+
+    # Pendientes
+    barras = ""
+    for k in CAMPOS:
+        c = sum(not falta(f, k) for f in fichas)
+        pct = round(100 * c / n) if n else 0
+        barras += f'<li><span>{NOMBRES[k]}</span><i><b style="width:{pct}%"></b></i><span>{c} de {n}</span></li>'
+    faltan = ""
+    for f in fichas:
+        lista = [NOMBRES[k] for k in CAMPOS if falta(f, k)]
+        if lista:
+            faltan += f'<li><a href="#pieza-{e(f["id"])}">{e(f["id"])} {e(f["titulo"])}</a><span>{", ".join(lista)}</span></li>'
+
+    etiquetas = "".join(
+        f'<li><b>{e(f["id"])}</b><strong>{e(f["titulo"])}</strong><span>{e(linea_corta(f))}</span>'
+        f'<span>Ubicación: {e(f["ubicacion"]) if f["ubicacion"] else "________________"}</span><small>Archivo Ayarza</small></li>'
+        for f in fichas)
+
+    opciones = "".join(f"<option>{t}</option>" for t, _ in TIPOS)
+    estilo = (RAIZ / "scripts" / "estilo.css").read_text(encoding="utf-8")
+    guion = (RAIZ / "scripts" / "sitio.js").read_text(encoding="utf-8")
+
+    pagina = f"""<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Archivo Ayarza</title><meta name="viewport" content="width=device-width">
+<meta name="description" content="Planos, fotos, documentos y libros de arquitectura. Panamá.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&display=swap"><style>{estilo}</style></head><body>
+<!-- Esta página se genera sola desde items/ con scripts/build.py. No la edites a mano: cambia las fichas. -->
+<header><nav aria-label="Principal"><a href="#inicio" aria-current=page>Catálogo</a><a href="#nueva">Nueva ficha</a><a href="#pendientes">Pendientes</a><a href="#etiquetas">Etiquetas</a><a href="#acerca">Acerca</a></nav></header>
+<main id="v-inicio" data-t="Archivo Ayarza"><div class="indice"><aside><h1>Archivo Ayarza</h1><p>Planos, fotos, documentos y libros de arquitectura. Panamá.</p>
+<label for="buscar">Buscar</label><input id="buscar" type="search" placeholder="Título, autor, lugar, tema">
+<h2>Tipo</h2><div class="tipos">{tipos}</div><h2>Año</h2><div class="anios">{''.join(filas)}</div></aside>
+<section aria-label="Piezas"><div class="barra"><p id="cuenta" aria-live="polite">{n} {"pieza" if n == 1 else "piezas"}</p><button type="button" id="limpiar" hidden>Quitar filtros</button></div>
+<ul class="piezas">{''.join(tarjetas)}</ul><p id="nada" hidden>Ninguna pieza coincide. Prueba con otra palabra o quita un filtro.</p>
+<p class="aviso">{n} {"pieza catalogada" if n == 1 else "piezas catalogadas"}. Los datos que faltan aparecen como pendientes. Descarga el catálogo en <a href="catalogo.csv">CSV</a> o <a href="catalogo.json">JSON</a>.</p></section></div></main>
+{''.join(vistas)}
+<main id="v-pendientes" data-t="Pendientes" hidden><div class="texto"><h1>Pendientes</h1><p>Cuántas fichas tienen cada dato.</p><ul class="barras">{barras}</ul><h2>Qué falta en cada ficha</h2><ul class="faltan">{faltan}</ul></div></main>
+<main id="v-nueva" data-t="Nueva ficha" hidden><div class="nueva"><form id="nueva-f" data-repo="{e(REPO)}"><h1>Nueva ficha</h1><p>Solo el título y el tipo son obligatorios. Lo demás puede quedar pendiente.</p>
+<div class="dos"><div><label for="f-id">Número</label><input id="f-id" type="text" inputmode="numeric" value="{siguiente}"></div>
+<div><label for="f-tipo">Tipo</label><select id="f-tipo">{opciones}</select></div></div>
+<div><label for="f-titulo">Título</label><input id="f-titulo" type="text"></div><div class="dos"><div><label for="f-fecha">Fecha</label><input id="f-fecha" type="text"><small>1954, ca. 1950 o 1953-1959</small></div><div><label for="f-autor">Autor</label><input id="f-autor" type="text"></div></div>
+<div><label for="f-lugar">Lugar</label><input id="f-lugar" type="text"></div><div><label for="f-descripcion">Descripción</label><textarea id="f-descripcion" rows="3"></textarea><small>Qué es y qué muestra. Si el reverso está en blanco, anótalo.</small></div>
+<div><label for="f-procedencia">Procedencia</label><input id="f-procedencia" type="text"><small>De quién o de qué archivo viene</small></div>
+<div class="dos"><div><label for="f-formato">Formato</label><input id="f-formato" type="text"><small>Papel vegetal, copia heliográfica, negativo</small></div><div><label for="f-dimensiones">Dimensiones</label><input id="f-dimensiones" type="text"><small>Alto × ancho, en cm</small></div></div>
+<div><label for="f-derechos">Derechos</label><input id="f-derechos" type="text"><small>Dominio público, propio con licencia CC BY-SA, por verificar</small></div>
+<div class="dos"><div><label for="f-ubicacion">Ubicación física</label><input id="f-ubicacion" type="text"><small>Caja 2, carpeta 5</small></div><div><label for="f-temas">Temas</label><input id="f-temas" type="text"><small>Separados por comas</small></div></div>
+<div><label for="f-imagenes">Imágenes</label><input id="f-imagenes" type="text"><small>Separadas por comas. commons:Nombre.jpg, ia:identificador, una dirección https o imagenes/{siguiente}.jpg si la subes al repositorio</small></div><div><label for="f-notas">Notas</label><textarea id="f-notas" rows="3"></textarea><small>Dudas, atribuciones, fuentes</small></div></form>
+<section class="salida"><h2 id="nombre">items/{siguiente}.md</h2><pre id="md" tabindex="0"></pre><p><button type="button" id="copiar">Copiar ficha</button><a id="github" hidden>Crear en GitHub</a></p><p id="msg" role="status">Escribe un título para empezar.</p></section></div></main>
+<main id="v-acerca" data-t="Acerca" hidden><div class="texto"><h1>Acerca del archivo</h1><p>Este archivo reúne material sobre arquitectura en Panamá: planos, fotografías, documentos, libros y expedientes de proyecto. Cada pieza tiene un número, una ficha y un lugar físico donde se guarda.</p><h2>Cómo se cataloga</h2><p>Cada ficha es un archivo de texto. Lo que no se sabe se deja vacío y aparece en la página de pendientes. Una fecha estimada se escribe con «ca.» delante; una atribución dudosa se explica en las notas.</p><h2>Qué se publica</h2><p>Solo material que puede ser público. Tener el objeto no equivale a tener sus derechos, así que cada ficha indica su situación.</p><h2>Si el sitio deja de actualizarse</h2><p>Las fichas están en texto simple y se pueden copiar completas. El catálogo también se descarga como <a href="catalogo.csv">CSV</a> y <a href="catalogo.json">JSON</a>. Con esos archivos, cualquier persona puede reconstruirlo.</p></div></main>
+<main id="v-etiquetas" data-t="Etiquetas" hidden><div class="etiquetas"><h1>Etiquetas</h1><p>Para imprimir, recortar y guardar junto a cada pieza. Así, quien encuentre la caja también encuentra la ficha.</p><ul>{etiquetas}</ul></div></main>
+<script>{guion}</script>
+</body></html>
+"""
+    (RAIZ / "index.html").write_text(pagina, encoding="utf-8")
+
+    columnas = ["id"] + CAMPOS + ["notas"]
+    with open(RAIZ / "catalogo.csv", "w", encoding="utf-8-sig", newline="") as fh:
+        w = csv.DictWriter(fh, fieldnames=columnas)
+        w.writeheader()
+        for f in fichas:
+            w.writerow({k: "; ".join(f[k]) if isinstance(f[k], list) else f[k] for k in columnas})
+    (RAIZ / "catalogo.json").write_text(
+        json.dumps([{k: f[k] for k in columnas} for f in fichas], ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(f"Listo: {n} fichas. Siguiente número: {siguiente}.")
+
+
+if __name__ == "__main__":
+    construir()
