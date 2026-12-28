@@ -2,24 +2,24 @@
 const $ = i => document.getElementById(i), all = s => [...document.querySelectorAll(s)];
 // Catálogo: buscar y filtrar. Sin este script, todas las piezas siguen visibles y enlazadas.
 if ($('buscar')) {
-  const sel = {tipo: '', anio: ''}, piezas = all('.piezas li');
+  const sel = {tipo: '', decada: ''}, piezas = all('.piezas li');
   const norm = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   const ver = () => {
     const pal = norm($('buscar').value).split(/\s+/).filter(Boolean);
     let n = 0;
     for (const p of piezas) {
       const t = norm(p.dataset.t);
-      const ok = (!sel.tipo || p.dataset.tipo === sel.tipo) && (!sel.anio || p.dataset.anio === sel.anio) && pal.every(x => t.includes(x));
+      const ok = (!sel.tipo || p.dataset.tipo === sel.tipo) && (!sel.decada || p.dataset.decada === sel.decada) && pal.every(x => t.includes(x));
       p.hidden = !ok; n += ok;
     }
     $('cuenta').textContent = n + (n === 1 ? ' pieza' : ' piezas');
     $('nada').hidden = n > 0;
-    $('limpiar').hidden = !(sel.tipo || sel.anio || pal.length);
-    for (const k of ['tipo', 'anio']) all(`button[data-${k}]`).forEach(b => b.setAttribute('aria-pressed', b.dataset[k] === sel[k]));
+    $('limpiar').hidden = !(sel.tipo || sel.decada || pal.length);
+    for (const k of ['tipo', 'decada']) all(`button[data-${k}]`).forEach(b => b.setAttribute('aria-pressed', b.dataset[k] === sel[k]));
   };
-  for (const k of ['tipo', 'anio']) all(`button[data-${k}]`).forEach(b => b.addEventListener('click', () => { sel[k] = sel[k] === b.dataset[k] ? '' : b.dataset[k]; ver(); }));
+  for (const k of ['tipo', 'decada']) all(`button[data-${k}]`).forEach(b => b.addEventListener('click', () => { sel[k] = sel[k] === b.dataset[k] ? '' : b.dataset[k]; ver(); if (location.hash.slice(1) && location.hash !== '#inicio') location.hash = 'inicio'; }));
   $('buscar').addEventListener('input', ver);
-  $('limpiar').addEventListener('click', () => { sel.tipo = sel.anio = $('buscar').value = ''; ver(); });
+  $('limpiar').addEventListener('click', () => { sel.tipo = sel.decada = $('buscar').value = ''; ver(); });
   ver();
 }
 // Nueva ficha: arma el archivo de texto mientras se escribe.
