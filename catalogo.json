@@ -247,5 +247,27 @@
     ],
     "enlace": "",
     "notas": ""
+  },
+  {
+    "id": "0014",
+    "titulo": "Corozal Farm - Dairy House",
+    "fecha": "1914",
+    "tipo": "Expediente",
+    "autor": "",
+    "lugar": "Panamá",
+    "descripcion": "Planos de lo que hoy es parte del Hospital Veterinario de la Universidad de Panamá en Corozal.",
+    "procedencia": "",
+    "formato": "",
+    "dimensiones": "",
+    "derechos": "Dominio público",
+    "ubicacion": "",
+    "temas": [],
+    "imagenes": [
+      "imagenes/0014-1.jpg",
+      "imagenes/0014-2.jpg",
+      "imagenes/0014-3.jpg"
+    ],
+    "enlace": "",
+    "notas": ""
   }
 ]
