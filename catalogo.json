@@ -241,7 +241,10 @@
     "derechos": "Obra propia: CC BY-NC 4.0",
     "ubicacion": "",
     "temas": [],
-    "imagenes": [],
+    "imagenes": [
+      "imagenes/0012-1.jpg",
+      "imagenes/0012-2.jpg"
+    ],
     "enlace": "",
     "notas": ""
   }
