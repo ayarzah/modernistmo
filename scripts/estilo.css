@@ -13,7 +13,7 @@ input,select,textarea{width:100%;min-height:44px;padding:9px 10px;background:var
 :focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 label{display:block;font-weight:500;margin-bottom:4px}small{font-size:14px;color:var(--sub)}
 header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0 24px}
-header .tipos{display:flex;flex-wrap:wrap;gap:0 2px}
+header .tipos{display:flex;flex-wrap:wrap;align-items:center;gap:0 2px}header .tipos>span{color:var(--sub);margin-right:6px}
 .tipos button{display:inline-flex;align-items:center;gap:5px;min-height:44px;padding:0 8px;background:none;border:0}
 .cabeza{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:12px 32px;margin-bottom:24px}.cabeza p{margin:0;color:var(--sub)}.busca{width:min(100%,340px)}
 .oculto{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}

@@ -18,7 +18,7 @@ import sys
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
-REPO = os.environ.get("GITHUB_REPOSITORY", "ayarzah/Modernistmo")
+REPO = "ayarzah/Modernistmo"
 
 CAMPOS = ["titulo", "fecha", "tipo", "autor", "lugar", "descripcion", "procedencia",
           "formato", "dimensiones", "derechos", "ubicacion", "temas", "imagenes"]
@@ -252,7 +252,7 @@ def construir():
 <meta name="description" content="Antología archivística de material de arquitectura panameña.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&display=swap"><style>{estilo}</style></head><body>
 <!-- Esta página se genera sola desde items/ con scripts/build.py. No la edites a mano: cambia las fichas. -->
-<header><nav aria-label="Principal">{menu}</nav><div class="tipos" role="group" aria-label="Tipo">{tipos}</div></header>
+<header><nav aria-label="Principal">{menu}</nav><div class="tipos" role="group" aria-labelledby="tipo-t"><span id="tipo-t">Tipo</span>{tipos}</div></header>
 <main id="v-inicio" data-t="Modernistmo"><div class="cabeza"><div><h1>Modernistmo</h1><p>Antología archivística de material de arquitectura panameña.</p></div>
 <div class="busca"><label for="buscar" class="oculto">Buscar</label><input id="buscar" type="search" placeholder="Buscar título, autor, lugar, tema"></div></div>
 <section aria-label="Piezas"><div class="barra"><p id="cuenta" aria-live="polite">{n} {"pieza" if n == 1 else "piezas"}</p><button type="button" id="limpiar" hidden>Quitar filtros</button></div>
