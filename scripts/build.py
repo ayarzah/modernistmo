@@ -21,12 +21,18 @@ REPO = os.environ.get("GITHUB_REPOSITORY", "ayarzah/Modernistmo")
 
 CAMPOS = ["titulo", "fecha", "tipo", "autor", "lugar", "descripcion", "procedencia",
           "formato", "dimensiones", "derechos", "ubicacion", "temas", "imagenes"]
+# Campos opcionales: van en la ficha y en las descargas, pero no cuentan como pendientes.
+EXTRA = ["enlace"]
 NOMBRES = {"titulo": "Título", "fecha": "Fecha", "tipo": "Tipo", "autor": "Autor", "lugar": "Lugar",
            "descripcion": "Descripción", "procedencia": "Procedencia", "formato": "Formato",
            "dimensiones": "Dimensiones", "derechos": "Derechos", "ubicacion": "Ubicación física",
-           "temas": "Temas", "imagenes": "Imágenes"}
+           "temas": "Temas", "imagenes": "Imágenes", "enlace": "Dónde verla"}
 EN_FICHA = ["fecha", "tipo", "autor", "lugar", "procedencia", "formato", "dimensiones",
             "derechos", "ubicacion", "temas"]
+# Opciones fijas del campo Derechos. Solo las de PUBLICABLES dejan ver la imagen en el sitio.
+DERECHOS = ["Obra propia", "Dominio público", "Con permiso", "Licencia de la fuente", "Derechos sin aclarar, solo ficha"]
+PUBLICABLES = DERECHOS[:4]
+
 TIPOS = [("Plano", "Planos"), ("Foto", "Fotos"), ("Documento", "Documentos"),
          ("Libro", "Libros"), ("Expediente", "Expedientes")]
 
@@ -61,7 +67,7 @@ def leer(ruta):
     m = re.match(r"---\n(.*?)\n---\n?(.*)", texto, re.S)
     if not m:
         raise SystemExit(f"{ruta.name}: falta el bloque entre líneas ---")
-    ficha = {k: "" for k in CAMPOS}
+    ficha = {k: "" for k in CAMPOS + EXTRA}
     for linea in m.group(1).split("\n"):
         if ":" in linea and not linea.startswith((" ", "#")):
             k, v = linea.split(":", 1)
@@ -69,7 +75,7 @@ def leer(ruta):
     for k in ("temas", "imagenes"):
         v = ficha.get(k) or []
         ficha[k] = [v] if isinstance(v, str) else [str(x) for x in v]
-    for k in CAMPOS[:11]:
+    for k in CAMPOS[:11] + EXTRA:
         ficha[k] = str(ficha.get(k) or "").strip()
     ficha["id"] = ruta.stem
     ficha["notas"] = m.group(2).strip()
@@ -95,8 +101,28 @@ def imagen_url(ref):
     return ""
 
 
+def sin_tildes(s):
+    import unicodedata
+    return "".join(c for c in unicodedata.normalize("NFD", s.lower()) if unicodedata.category(c) != "Mn")
+
+
+def publicable(f):
+    """La imagen se muestra solo si el campo Derechos empieza con una opción publicable."""
+    d = sin_tildes(f["derechos"])
+    return any(d.startswith(sin_tildes(x)) for x in PUBLICABLES)
+
+
+def host(url):
+    m = re.match(r"https://([^/?#]+)", url)
+    return m.group(1).removeprefix("www.") if m else ""
+
+
 def figura(f, grande=False):
     urls = [u for u in map(imagen_url, f["imagenes"]) if u]
+    if urls and not publicable(f):
+        dib = DIBUJOS.get(f["tipo"], DIBUJOS["Documento"])
+        texto = "Imagen sin publicar: derechos sin aclarar" if f["derechos"] else "Imagen sin publicar: faltan los derechos"
+        return f'<div class="fig"><svg viewBox="0 0 200 150" aria-hidden="true">{dib}</svg><span>{texto}</span></div>'
     if urls:
         if grande:
             imgs = "".join(f'<img src="{e(u)}" alt="{e(f["titulo"])}, imagen {i + 1}" loading="lazy">' for i, u in enumerate(urls))
@@ -165,6 +191,8 @@ def construir():
         for k in EN_FICHA:
             v = ", ".join(f[k]) if k == "temas" else f[k]
             datos += f"<dt>{NOMBRES[k]}</dt>" + (f"<dd>{e(v)}</dd>" if v else "<dd class=falta>Pendiente</dd>")
+        if f["enlace"].startswith("https://"):
+            datos += f'<dt>{NOMBRES["enlace"]}</dt><dd><a href="{e(f["enlace"])}">Ver la pieza en {e(host(f["enlace"]))}</a></dd>'
         notas = ""
         if f["notas"]:
             notas = "<h2>Notas</h2>" + "".join(f"<p>{e(p.strip())}</p>" for p in re.split(r"\n\s*\n", f["notas"]) if p.strip())
@@ -198,6 +226,7 @@ def construir():
         for f in fichas)
 
     opciones = "".join(f"<option>{t}</option>" for t, _ in TIPOS)
+    opciones_derechos = "".join(f"<option>{e(d)}</option>" for d in DERECHOS)
     estilo = (RAIZ / "scripts" / "estilo.css").read_text(encoding="utf-8")
     guion = (RAIZ / "scripts" / "sitio.js").read_text(encoding="utf-8")
 
@@ -206,7 +235,7 @@ def construir():
 <meta name="description" content="Antología archivística de material de arquitectura panameña.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&display=swap"><style>{estilo}</style></head><body>
 <!-- Esta página se genera sola desde items/ con scripts/build.py. No la edites a mano: cambia las fichas. -->
-<header><nav aria-label="Principal"><a href="#inicio" aria-current=page>Catálogo</a><a href="#nueva">Nueva ficha</a><a href="#pendientes">Pendientes</a><a href="#etiquetas">Etiquetas</a><a href="#acerca">Acerca</a></nav></header>
+<header><nav aria-label="Principal"><a href="#inicio" aria-current=page>Catálogo</a><a href="#nueva">Nueva ficha</a><a href="#pendientes">Pendientes</a><a href="#etiquetas">Etiquetas</a><a href="#derechos">Derechos</a><a href="#acerca">Acerca</a></nav></header>
 <main id="v-inicio" data-t="Modernistmo"><div class="indice"><aside><h1>Modernistmo</h1><p>Antología archivística de material de arquitectura panameña.</p>
 <label for="buscar">Buscar</label><input id="buscar" type="search" placeholder="Título, autor, lugar, tema">
 <h2>Tipo</h2><div class="tipos">{tipos}</div><h2>Año</h2><div class="anios">{''.join(filas)}</div></aside>
@@ -222,10 +251,23 @@ def construir():
 <div><label for="f-lugar">Lugar</label><input id="f-lugar" type="text"></div><div><label for="f-descripcion">Descripción</label><textarea id="f-descripcion" rows="3"></textarea><small>Qué es y qué muestra. Si el reverso está en blanco, anótalo.</small></div>
 <div><label for="f-procedencia">Procedencia</label><input id="f-procedencia" type="text"><small>De quién o de qué archivo viene</small></div>
 <div class="dos"><div><label for="f-formato">Formato</label><input id="f-formato" type="text"><small>Papel vegetal, copia heliográfica, negativo</small></div><div><label for="f-dimensiones">Dimensiones</label><input id="f-dimensiones" type="text"><small>Alto × ancho, en cm</small></div></div>
-<div><label for="f-derechos">Derechos</label><input id="f-derechos" type="text"><small>Dominio público, propio con licencia CC BY-SA, por verificar</small></div>
+<div class="dos"><div><label for="f-derechos">Derechos</label><select id="f-derechos"><option value="">Pendiente</option>{opciones_derechos}</select><small>Mira la página <a href="#derechos">Derechos</a> si dudas</small></div>
+<div><label for="f-derechos-detalle">Detalle de derechos</label><input id="f-derechos-detalle" type="text"><small>Quién dio el permiso o qué licencia trae, p. ej. CC BY-SA 4.0</small></div></div>
+<div><label for="f-enlace">Dónde verla</label><input id="f-enlace" type="url" inputmode="url"><small>Dirección https de la institución o página que guarda la pieza</small></div>
 <div class="dos"><div><label for="f-ubicacion">Ubicación física</label><input id="f-ubicacion" type="text"><small>Caja 2, carpeta 5</small></div><div><label for="f-temas">Temas</label><input id="f-temas" type="text"><small>Separados por comas</small></div></div>
 <div><label for="f-imagenes">Imágenes</label><input id="f-imagenes" type="text"><small>Separadas por comas. commons:Nombre.jpg, ia:identificador, una dirección https o imagenes/{siguiente}.jpg si la subes al repositorio</small></div><div><label for="f-notas">Notas</label><textarea id="f-notas" rows="3"></textarea><small>Dudas, atribuciones, fuentes</small></div></form>
 <section class="salida"><h2 id="nombre">items/{siguiente}.md</h2><pre id="md" tabindex="0"></pre><p><button type="button" id="copiar">Copiar ficha</button><a id="github" hidden>Crear en GitHub</a></p><p id="msg" role="status">Escribe un título para empezar.</p></section></div></main>
+<main id="v-derechos" data-t="Derechos" hidden><div class="texto"><h1>Derechos</h1>
+<p>Tener el original o una copia de una pieza no da derecho a publicarla. Eso depende de quién la hizo y de cuándo murió. Esta página es una guía práctica, no asesoría legal.</p>
+<h2>Las opciones de cada ficha</h2><dl>
+<dt>Obra propia</dt><dd>La hizo el autor del archivo, que puede publicarla.</dd>
+<dt>Dominio público</dt><dd>En Panamá, una obra queda libre 70 años después de la muerte de su autor, contados desde el 1 de enero siguiente (Ley 64 de 2012). Una obra anónima queda libre 70 años después de publicada.</dd>
+<dt>Con permiso</dt><dd>El autor o sus herederos autorizaron publicarla. La ficha dice quién.</dd>
+<dt>Licencia de la fuente</dt><dd>Viene de Wikimedia Commons, Internet Archive u otro sitio que la publica con una licencia. Se usa tal como la trae, y la ficha copia esa licencia.</dd>
+<dt>Derechos sin aclarar, solo ficha</dt><dd>Se cataloga con sus datos, pero la imagen no se muestra. Si alguna institución la guarda, la ficha lleva a ella.</dd></dl>
+<h2>Fotos de edificios</h2><p>La ley permite fotografiar y publicar la fachada de un edificio vista desde un lugar público. Los interiores de un edificio protegido no entran en esa excepción.</p>
+<h2>Qué muestra el sitio</h2><p>Solo se ven las imágenes de las fichas con obra propia, dominio público, permiso o licencia de la fuente. Las demás muestran solo sus datos.</p>
+<p>Si eres autor o heredero de una pieza de este archivo y quieres que se corrija algo, escribe al responsable del archivo.</p></div></main>
 <main id="v-acerca" data-t="Acerca" hidden><div class="texto"><h1>Acerca del archivo</h1><p>Este archivo reúne material sobre arquitectura en Panamá: planos, fotografías, documentos, libros y expedientes de proyecto. Cada pieza tiene un número, una ficha y un lugar físico donde se guarda.</p><h2>Cómo se cataloga</h2><p>Cada ficha es un archivo de texto. Lo que no se sabe se deja vacío y aparece en la página de pendientes. Una fecha estimada se escribe con «ca.» delante; una atribución dudosa se explica en las notas.</p><h2>Qué se publica</h2><p>Solo material que puede ser público. Tener el objeto no equivale a tener sus derechos, así que cada ficha indica su situación.</p><h2>Si el sitio deja de actualizarse</h2><p>Las fichas están en texto simple y se pueden copiar completas. El catálogo también se descarga como <a href="catalogo.csv">CSV</a> y <a href="catalogo.json">JSON</a>. Con esos archivos, cualquier persona puede reconstruirlo.</p></div></main>
 <main id="v-etiquetas" data-t="Etiquetas" hidden><div class="etiquetas"><h1>Etiquetas</h1><p>Para imprimir, recortar y guardar junto a cada pieza. Así, quien encuentre la caja también encuentra la ficha.</p><ul>{etiquetas}</ul></div></main>
 <script>{guion}</script>
@@ -233,7 +275,7 @@ def construir():
 """
     (RAIZ / "index.html").write_text(pagina, encoding="utf-8")
 
-    columnas = ["id"] + CAMPOS + ["notas"]
+    columnas = ["id"] + CAMPOS + EXTRA + ["notas"]
     with open(RAIZ / "catalogo.csv", "w", encoding="utf-8-sig", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=columnas)
         w.writeheader()

@@ -1,12 +1,12 @@
-﻿id,titulo,fecha,tipo,autor,lugar,descripcion,procedencia,formato,dimensiones,derechos,ubicacion,temas,imagenes,notas
-0001,Iglesia Episcopal de Cristo (Christ Church by-the-Sea),ca. 1912,Foto,,Colón,"Vista de la iglesia de piedra en Colón, dedicada en 1865.","Probablemente publicada en Panama Guide, de John O. Collins (1912)",,,,,iglesia; zona atlántica,,"La procedencia es probable, no confirmada: falta comparar la imagen con el ejemplar digitalizado."
-0002,Plano general del puesto de mando de Quarry Heights,1940,Plano,,"Cerro Ancón, Ciudad de Panamá",Plano con anotaciones a mano: «Copy No. 2 to C of E 9/13/40» y «1st Ind. 665.2».,,Copia digital,,,,Zona del Canal; túnel,,"Identificación probable, basada en las anotaciones. El original está por localizar; pistas: NARA, Record Groups 77 y 338."
-0003,Ricardo J. Bermúdez – 100 años,2015,Libro,Héctor Ayarza,Panamá,Libro del proyecto MODERNISTMO sobre el arquitecto Ricardo J. Bermúdez.,,Impreso,,,,movimiento moderno; MODERNISTMO,,
-0004,Centro de interpretación de manglares y humedales de la Bahía de Panamá,2017,Documento,Héctor Ayarza,Bahía de Panamá,"Trabajo de graduación, Universidad de Panamá.",,,,,,humedales; tesis,,
-0005,Museo itinerante para el MAC Panamá,2019,Expediente,Héctor Ayarza,Panamá,Museo en dos contenedores de 20 pies. Diseño y ejecución.,,,,,,museografía; contenedores,,
-0006,Fábrica artesanal de jabones,2019,Expediente,Héctor Ayarza,"Santa Fe, Darién",Proyecto construido.,,,,,,Darién,,
-0007,Nuevo Centro Pastoral de Santa Fe,2020,Expediente,Héctor Ayarza,"Santa Fe, Darién",Proyecto desarrollado con diseño participativo.,,,,,,Darién; diseño participativo,,
-0008,Albergue de buzos en Pixvae,2020,Expediente,Héctor Ayarza; Jong Hwa-Lee,Pixvae,"Proyecto construido, diseñado en coautoría.",,,,,,coautoría,,
-0009,Cabaña en El Valle de Antón,2021,Expediente,Héctor Ayarza; Jong Hwa-Lee,El Valle de Antón,"Proyecto construido, diseñado en coautoría.",,,,,,coautoría; vivienda,,
-0010,Casa La Hermina,2026,Expediente,Héctor Ayarza,San Carlos,"Diseño conceptual, abril a junio de 2026. No construido.",,,,,,vivienda; no construido,,
-0011,Centro de investigación de felinos,,Expediente,Estudio Garúa,Llano Cartí,Diseño y documentos de construcción para la Fundación Yaguará Panamá.,,,,,,investigación,,
+﻿id,titulo,fecha,tipo,autor,lugar,descripcion,procedencia,formato,dimensiones,derechos,ubicacion,temas,imagenes,enlace,notas
+0001,Iglesia Episcopal de Cristo (Christ Church by-the-Sea),ca. 1912,Foto,,Colón,"Vista de la iglesia de piedra en Colón, dedicada en 1865.","Probablemente publicada en Panama Guide, de John O. Collins (1912)",,,,,iglesia; zona atlántica,,,"La procedencia es probable, no confirmada: falta comparar la imagen con el ejemplar digitalizado."
+0002,Plano general del puesto de mando de Quarry Heights,1940,Plano,,"Cerro Ancón, Ciudad de Panamá",Plano con anotaciones a mano: «Copy No. 2 to C of E 9/13/40» y «1st Ind. 665.2».,,Copia digital,,,,Zona del Canal; túnel,,,"Identificación probable, basada en las anotaciones. El original está por localizar; pistas: NARA, Record Groups 77 y 338."
+0003,Ricardo J. Bermúdez – 100 años,2015,Libro,Héctor Ayarza,Panamá,Libro del proyecto MODERNISTMO sobre el arquitecto Ricardo J. Bermúdez.,,Impreso,,,,movimiento moderno; MODERNISTMO,,,
+0004,Centro de interpretación de manglares y humedales de la Bahía de Panamá,2017,Documento,Héctor Ayarza,Bahía de Panamá,"Trabajo de graduación, Universidad de Panamá.",,,,,,humedales; tesis,,,
+0005,Museo itinerante para el MAC Panamá,2019,Expediente,Héctor Ayarza,Panamá,Museo en dos contenedores de 20 pies. Diseño y ejecución.,,,,,,museografía; contenedores,,,
+0006,Fábrica artesanal de jabones,2019,Expediente,Héctor Ayarza,"Santa Fe, Darién",Proyecto construido.,,,,,,Darién,,,
+0007,Nuevo Centro Pastoral de Santa Fe,2020,Expediente,Héctor Ayarza,"Santa Fe, Darién",Proyecto desarrollado con diseño participativo.,,,,,,Darién; diseño participativo,,,
+0008,Albergue de buzos en Pixvae,2020,Expediente,Héctor Ayarza; Jong Hwa-Lee,Pixvae,"Proyecto construido, diseñado en coautoría.",,,,,,coautoría,,,
+0009,Cabaña en El Valle de Antón,2021,Expediente,Héctor Ayarza; Jong Hwa-Lee,El Valle de Antón,"Proyecto construido, diseñado en coautoría.",,,,,,coautoría; vivienda,,,
+0010,Casa La Hermina,2026,Expediente,Héctor Ayarza,San Carlos,"Diseño conceptual, abril a junio de 2026. No construido.",,,,,,vivienda; no construido,,,
+0011,Centro de investigación de felinos,,Expediente,Estudio Garúa,Llano Cartí,Diseño y documentos de construcción para la Fundación Yaguará Panamá.,,,,,,investigación,,,

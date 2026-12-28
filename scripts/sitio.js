@@ -28,7 +28,7 @@ if ($('nueva-f')) {
   const lista = k => ' [' + v(k).split(',').map(s => s.trim()).filter(Boolean).map(s => JSON.stringify(s)).join(', ') + ']';
   const armar = () => {
     const id = (v('id').replace(/\D/g, '') || '0').padStart(4, '0');
-    const t = '---\n' + ['titulo', 'fecha', 'tipo', 'autor', 'lugar', 'descripcion', 'procedencia', 'formato', 'dimensiones', 'derechos', 'ubicacion'].map(k => k + ':' + q(v(k))).join('\n')
+    const t = '---\n' + ['titulo', 'fecha', 'tipo', 'autor', 'lugar', 'descripcion', 'procedencia', 'formato', 'dimensiones', 'derechos', 'ubicacion', 'enlace'].map(k => k + ':' + q(k === 'derechos' ? [v('derechos'), v('derechos-detalle')].filter(Boolean).join(': ') : v(k))).join('\n')
       + '\ntemas:' + lista('temas') + '\nimagenes:' + lista('imagenes') + '\n---\n' + (v('notas') ? '\n' + v('notas') + '\n' : '');
     $('nombre').textContent = 'items/' + id + '.md'; $('md').textContent = t;
     const falta = !v('titulo'), repo = $('nueva-f').dataset.repo;
