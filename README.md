@@ -1,6 +1,6 @@
 # Modernistmo
 
-Planos, fotos, documentos y libros de arquitectura. Panamá.
+Antología archivística de material de arquitectura panameña.
 
 Cada pieza del archivo tiene una ficha: un archivo de texto en la carpeta
 [`items`](items), con su número como nombre (`0001.md`, `0002.md`…).

@@ -203,11 +203,11 @@ def construir():
 
     pagina = f"""<!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><title>Modernistmo</title><meta name="viewport" content="width=device-width">
-<meta name="description" content="Planos, fotos, documentos y libros de arquitectura. Panamá.">
+<meta name="description" content="Antología archivística de material de arquitectura panameña.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&display=swap"><style>{estilo}</style></head><body>
 <!-- Esta página se genera sola desde items/ con scripts/build.py. No la edites a mano: cambia las fichas. -->
 <header><nav aria-label="Principal"><a href="#inicio" aria-current=page>Catálogo</a><a href="#nueva">Nueva ficha</a><a href="#pendientes">Pendientes</a><a href="#etiquetas">Etiquetas</a><a href="#acerca">Acerca</a></nav></header>
-<main id="v-inicio" data-t="Modernistmo"><div class="indice"><aside><h1>Modernistmo</h1><p>Planos, fotos, documentos y libros de arquitectura. Panamá.</p>
+<main id="v-inicio" data-t="Modernistmo"><div class="indice"><aside><h1>Modernistmo</h1><p>Antología archivística de material de arquitectura panameña.</p>
 <label for="buscar">Buscar</label><input id="buscar" type="search" placeholder="Título, autor, lugar, tema">
 <h2>Tipo</h2><div class="tipos">{tipos}</div><h2>Año</h2><div class="anios">{''.join(filas)}</div></aside>
 <section aria-label="Piezas"><div class="barra"><p id="cuenta" aria-live="polite">{n} {"pieza" if n == 1 else "piezas"}</p><button type="button" id="limpiar" hidden>Quitar filtros</button></div>
