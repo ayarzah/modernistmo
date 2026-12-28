@@ -17,7 +17,7 @@ import re
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
-REPO = os.environ.get("GITHUB_REPOSITORY", "ayarzah/Archivero-de-Modernistmo")
+REPO = os.environ.get("GITHUB_REPOSITORY", "ayarzah/Modernistmo")
 
 CAMPOS = ["titulo", "fecha", "tipo", "autor", "lugar", "descripcion", "procedencia",
           "formato", "dimensiones", "derechos", "ubicacion", "temas", "imagenes"]
