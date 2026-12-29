@@ -65,6 +65,9 @@ if ($('nueva-f')) {
 all('.pedir').forEach(b => b.addEventListener('click', () => {
   $('sol-libro').value = b.dataset.libro; $('solicitar').scrollIntoView({behavior: 'smooth', block: 'start'}); $('sol-nombre').focus({preventScroll: true});
 }));
+all('[data-pedir]').forEach(a => a.addEventListener('click', () => setTimeout(() => {
+  if (!$('solicitar')) return; $('sol-libro').value = a.dataset.pedir; $('solicitar').scrollIntoView({block: 'start'}); $('sol-nombre').focus({preventScroll: true});
+}, 50)));
 all('.portada img').forEach(img => {
   const cambiar = () => { img.closest('.portada').innerHTML = '<svg viewBox="0 0 200 150" aria-hidden="true"><path class="h" d="M60 16h80v118H60z"/><path class="p" d="M60 16h12v118H60z"/><path d="M84 42h44M84 52h30"/></svg>'; };
   img.addEventListener('error', cambiar); if (img.complete && !img.naturalWidth) cambiar();
@@ -158,7 +161,7 @@ addEventListener('hashchange', () => setTimeout(verLectores, 0));
 
 // Vistas: cada sección se abre por su dirección (#pieza-0001, #nueva, …).
 const vistas = all('main');
-const ir = () => { const k = location.hash.slice(1) || 'inicio', m = $('v-' + k) || vistas[0]; vistas.forEach(x => x.hidden = x !== m); document.title = m.dataset.t === 'Modernistmo' ? 'Modernistmo' : m.dataset.t + ' · Modernistmo'; all('header a').forEach(a => a.hash === '#' + m.id.slice(2) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')); scrollTo(0, 0); };
+const ir = () => { const k = location.hash.slice(1) || 'inicio', m = $('v-' + k) || vistas[0]; vistas.forEach(x => x.hidden = x !== m); document.title = m.dataset.t === 'Modernistmo' ? 'Modernistmo' : m.dataset.t + ' · Modernistmo'; const seccion = m.id.startsWith('v-libro-') ? 'biblioteca' : m.id.startsWith('v-pieza-') ? 'inicio' : m.id.slice(2); all('header a').forEach(a => a.hash === '#' + seccion ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')); scrollTo(0, 0); };
 addEventListener('hashchange', ir); ir(); verLectores();
 
 // Visor de imágenes a pantalla completa: flechas, teclado y gesto de deslizar.

@@ -304,7 +304,7 @@ def vista_biblioteca(libros, privado=False):
         fig = (f'<div class="fig portada"><img src="{e(u)}" alt="" loading="lazy" data-sin="1"></div>' if u else
                f'<div class="fig portada"><svg viewBox="0 0 200 150" aria-hidden="true">{dib}</svg></div>')
         pie = " · ".join(x for x in (b["anio"], b["editorial"]) if x)
-        tarjetas += (f'<li data-libro-id="{e(b["id"])}">{fig}<strong>{e(b["titulo"] or "Título por completar")}</strong>'
+        tarjetas += (f'<li data-libro-id="{e(b["id"])}"><a class="abrir-libro" href="#libro-{e(b["id"])}">{fig}<strong>{e(b["titulo"] or "Título por completar")}</strong></a>'
                      f'<span>{e(b["autor"] or "Autor sin identificar")}</span>'
                      + (f'<span>{e(pie)}</span>' if pie else "")
                      + (f'<small>ISBN {e(" · ".join(b["isbns"]))}</small>' if b["isbns"] else "")
@@ -371,6 +371,36 @@ PEND = '<main id="v-pendientes" data-t="Pendientes" hidden><div class="texto"><h
 EXTRA_PRIVADO = '<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener(\'DOMContentLoaded\',r)).then(()=>document.querySelectorAll(\'input,textarea,select\').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test([\'\',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,\'\'].join().replace(/[A-Z]+/g,c=>\' \'+c)))was[e.id]=v(e)}));let n=0;for(const x of[\'keydown\',\'pointerdown\'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener(\'input\',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of[\'input\',\'change\'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>\n'
 
 
+def vistas_libros(libros, privado=False):
+    """Una ficha de catálogo por libro, con la portada grande y todos sus datos."""
+    dib = DIBUJOS["Libro"]
+    vistas = []
+    for i, b in enumerate(libros):
+        u = portada_url(b)
+        img = (f'<div class="lib-grande"><img src="{e(u)}" alt="Portada de {e(b["titulo"])}" data-sin="1"></div>' if u else
+               f'<div class="lib-grande fig portada"><svg viewBox="0 0 200 150" aria-hidden="true">{dib}</svg></div>')
+        filas = [("Autor", b["autor"] or "Autor sin identificar"), ("Año", b["anio"]), ("Editorial", b["editorial"]),
+                 ("ISBN", " · ".join(b["isbns"]))]
+        datos = "".join(f"<dt>{k}</dt><dd>{e(v)}</dd>" for k, v in filas if v)
+        notas = "".join(f"<p>{e(p.strip())}</p>" for p in re.split(r"\n\s*\n", b["notas"]) if p.strip())
+        partes = [x for x in (b["autor"], f'({b["anio"]})' if b["anio"] else "", b["titulo"], b["editorial"]) if x]
+        cita_l = ". ".join(p.rstrip(".") for p in partes) + "." if partes else ""
+        pedir = (f'<p><a class="boton-sol" href="#biblioteca" data-pedir="{e(b["titulo"] or b["isbn"])}">Solicitar acceso</a></p>' if FORMULARIO else "")
+        pie = '<a href="#biblioteca">Volver a la Biblioteca</a>'
+        if i > 0:
+            pie += f'<a href="#libro-{e(libros[i - 1]["id"])}">Anterior: {e(libros[i - 1]["titulo"])}</a>'
+        if i < len(libros) - 1:
+            pie += f'<a href="#libro-{e(libros[i + 1]["id"])}">Siguiente: {e(libros[i + 1]["titulo"])}</a>'
+        vistas.append(
+            f'<main id="v-libro-{e(b["id"])}" data-t="{e(b["titulo"] or "Libro")}" hidden><article class="ficha libro-ficha"><div class="info">'
+            f'<p class="num">Biblioteca</p><h1>{e(b["titulo"] or "Título por completar")}</h1>'
+            f'<dl>{datos}</dl>' + (f'<h2>Notas</h2>{notas}' if notas else "")
+            + (f'<h2>Cómo citar</h2><p>{e(cita_l)}</p>' if cita_l else "") + pedir
+            + f'<p class="lib-consulta">Este libro no se presta en línea: se consulta con cita previa.</p></div>{img}</article>'
+            f'<nav class="pie" aria-label="Otros libros">{pie}</nav></main>')
+    return "".join(vistas)
+
+
 def construir():
     rutas = sorted((RAIZ / "items").glob("*.md"))
     fichas = [leer(r) for r in rutas]
@@ -378,6 +408,7 @@ def construir():
     libros.sort(key=lambda b: (b["autor"].lower(), b["titulo"].lower()))
     biblioteca = vista_biblioteca(libros)
     biblioteca_privada = vista_biblioteca(libros, True)
+    fichas_libros = vistas_libros(libros)
     n = len(fichas)
     siguiente = str(max([int(f["id"]) for f in fichas if f["id"].isdigit()] or [0]) + 1).zfill(4)
 
@@ -457,10 +488,6 @@ def construir():
                    f'<b class="por-subir" hidden>Cambios guardados, por subir</b>'
                    f'<button type="button" data-editar="{e(f["id"])}">Editar</button></li>')
 
-    etiquetas = "".join(
-        f'<li><b>{e(f["id"])}</b><strong>{e(f["titulo"])}</strong><span>{e(linea_corta(f))}</span>'
-        f'<span>Ubicación: {e(f["ubicacion"]) if f["ubicacion"] else "________________"}</span><small>Modernistmo</small></li>'
-        for f in fichas)
 
     opciones = "".join(f"<option>{t}</option>" for t, _ in TIPOS)
     jsn = lambda x: json.dumps(x, ensure_ascii=False).replace("<", "\\u003c")
@@ -479,7 +506,7 @@ def construir():
     def armar(privado):
         menu = ('<a href="#inicio" aria-current=page>Catálogo</a><a href="#biblioteca">Biblioteca</a>'
                 + ('<a href="#nueva">Nueva ficha</a><a href="#pendientes">Pendientes</a>' if privado else '')
-                + '<a href="#etiquetas">Etiquetas</a><a href="#derechos">Derechos</a><a href="#acerca">Acerca</a>')
+                + '<a href="#derechos">Derechos</a><a href="#acerca">Acerca</a>')
         base = PUBLICO if privado else ""
         aviso_pend = " Los datos que faltan aparecen como pendientes." if privado else ""
         vista_nueva = NUEVA.format(e=e, REPO=REPO, siguiente=siguiente, opciones=opciones, opciones_derechos=opciones_derechos, opciones_origen=opciones_origen, opciones_papel=opciones_papel) if privado else ""
@@ -498,7 +525,7 @@ def construir():
 <ul class="piezas">{''.join(tarjetas)}</ul><p id="nada" hidden>Ninguna pieza coincide. Prueba con otra palabra o quita un filtro.</p>
 <p class="aviso">{n} {"pieza catalogada" if n == 1 else "piezas catalogadas"}. {aviso_pend} Descarga el catálogo en <a href="{base}catalogo.csv">CSV</a> o <a href="{base}catalogo.json">JSON</a>.</p></section></main>
 {''.join(vistas)}
-{biblioteca_privada if privado else biblioteca}{vista_nueva}{vista_pend}<main id="v-derechos" data-t="Derechos" hidden><div class="texto"><h1>Derechos</h1>
+{biblioteca_privada if privado else biblioteca}{fichas_libros}{vista_nueva}{vista_pend}<main id="v-derechos" data-t="Derechos" hidden><div class="texto"><h1>Derechos</h1>
 <p>Tener el original o una copia de una pieza no da derecho a publicarla. Eso depende de quién la hizo y de cuándo murió. Esta página es una guía práctica, no asesoría legal.</p>
 <h2>Las opciones de cada ficha</h2><dl>
 <dt>Obra propia</dt><dd>La hizo Héctor Ayarza, autor del archivo. Se publica bajo licencia <a href="https://creativecommons.org/licenses/by-nc/4.0/deed.es">CC BY-NC 4.0</a>: cualquiera puede usarla citando al autor y sin fines comerciales.</dd>
@@ -510,7 +537,6 @@ def construir():
 <h2>Qué muestra el sitio</h2><p>Solo se ven las imágenes de las fichas con obra propia, dominio público, permiso o licencia de la fuente. Las demás muestran solo sus datos.</p>
 <p>Si eres autor o heredero de una pieza de este archivo y quieres que se corrija algo, escribe al responsable del archivo.</p></div></main>
 <main id="v-acerca" data-t="Acerca" hidden><div class="texto"><h1>Acerca del archivo</h1><p>Este archivo reúne material sobre arquitectura en Panamá: planos, fotografías, documentos, libros y expedientes de proyecto. Cada pieza tiene un número, una ficha y un lugar físico donde se guarda.</p><h2>Cómo se cataloga</h2><p>Cada ficha es un archivo de texto. Lo que no se sabe se deja vacío y aparece en la página de pendientes. Una fecha estimada se escribe con «ca.» delante; una atribución dudosa se explica en las notas.</p><h2>Qué se publica</h2><p>Solo material que puede ser público. Tener el objeto no equivale a tener sus derechos, así que cada ficha indica su situación.</p><h2>Si el sitio deja de actualizarse</h2><p>Las fichas están en texto simple y se pueden copiar completas. El catálogo también se descarga como <a href="{base}catalogo.csv">CSV</a> y <a href="{base}catalogo.json">JSON</a>. Con esos archivos, cualquier persona puede reconstruirlo.</p></div></main>
-<main id="v-etiquetas" data-t="Etiquetas" hidden><div class="etiquetas"><h1>Etiquetas</h1><p>Para imprimir, recortar y guardar junto a cada pieza. Así, quien encuentre la caja también encuentra la ficha.</p><ul>{etiquetas}</ul></div></main>
 <footer><p>Las obras de Héctor Ayarza en este archivo se publican bajo licencia <a href="https://creativecommons.org/licenses/by-nc/4.0/deed.es">CC BY-NC 4.0</a>. Las piezas de otros autores llevan sus propios derechos, indicados en cada ficha.</p></footer>
 <div id="visor" class="visor" hidden role="dialog" aria-modal="true" aria-label="Imágenes"><img id="visor-img" alt=""><p id="visor-pie" class="visor-pie" hidden></p><button type="button" id="visor-ant" class="visor-ant" aria-label="Imagen anterior">‹</button><button type="button" id="visor-sig" class="visor-sig" aria-label="Imagen siguiente">›</button><button type="button" id="visor-cerrar" class="visor-cerrar" aria-label="Cerrar">×</button></div>
 <nav class="decadas" aria-label="Décadas">{''.join(botones_dec)}</nav>
