@@ -21,14 +21,14 @@ RAIZ = Path(__file__).resolve().parent.parent
 REPO = "ayarzah/Modernistmo"
 
 # Orden de los campos en cada ficha.
-TEXTOS = ["titulo", "tipo", "fecha", "origen", "derechos", "autor", "papel", "obra", "lugar",
+TEXTOS = ["titulo", "tipo", "fecha", "fecha_obra", "origen", "derechos", "autor", "papel", "obra", "lugar",
           "fuente", "enlace", "documento", "descripcion", "ubicacion", "formato", "dimensiones"]
-CAMPOS = TEXTOS + ["temas", "imagenes"]
+CAMPOS = TEXTOS + ["temas", "imagenes", "pies"]
 EXTRA = []
-NOMBRES = {"titulo": "Título", "tipo": "Tipo", "fecha": "Fecha", "origen": "Origen", "derechos": "Derechos",
+NOMBRES = {"titulo": "Título", "tipo": "Tipo", "fecha": "Fecha de la pieza", "fecha_obra": "Fecha de la obra", "origen": "Origen", "derechos": "Derechos",
            "autor": "Autor", "papel": "Papel del autor", "obra": "Obra", "lugar": "Lugar", "fuente": "Fuente",
            "enlace": "Enlace de la fuente", "documento": "Documento PDF", "descripcion": "Descripción", "ubicacion": "Ubicación física",
-           "formato": "Formato", "dimensiones": "Dimensiones", "temas": "Temas", "imagenes": "Imágenes"}
+           "formato": "Formato", "dimensiones": "Dimensiones", "temas": "Temas", "imagenes": "Imágenes", "pies": "Pies de foto"}
 # Opciones fijas del campo Origen. Solo la primera (un original en papel) lleva ubicación, formato y dimensiones.
 ORIGENES = ["Digitalización de un original mío", "Creado por mí", "Editado por mí a partir de otra pieza",
             "Copia digital de fuente conocida", "Copia digital de fuente desconocida"]
@@ -84,7 +84,7 @@ def leer(ruta):
         if ":" in linea and not linea.startswith((" ", "#")):
             k, v = linea.split(":", 1)
             ficha[k.strip()] = valor(v)
-    for k in ("temas", "imagenes"):
+    for k in ("temas", "imagenes", "pies"):
         v = ficha.get(k) or []
         ficha[k] = [v] if isinstance(v, str) else [str(x) for x in v]
     # Fichas antiguas: «Procedencia» pasa a «Fuente».
@@ -97,9 +97,14 @@ def leer(ruta):
     return ficha
 
 
-def anio(f):
-    m = re.search(r"\b(1[5-9]\d\d|20\d\d)\b", f["fecha"])
+def anio(f, k="fecha"):
+    m = re.search(r"\b(1[5-9]\d\d|20\d\d)\b", f.get(k) or "")
     return int(m.group(1)) if m else None
+
+
+def decadas_de(f):
+    """Una ficha aparece en la década de la pieza y en la de la obra."""
+    return sorted({a // 10 * 10 for a in (anio(f), anio(f, "fecha_obra")) if a})
 
 
 def imagen_url(ref):
@@ -167,15 +172,22 @@ def galeria(f):
     urls = [u for u in map(imagen_url, f["imagenes"]) if u]
     if not urls or not publicable(f):
         return f'<div class="galeria sola">{figura(f, True)}</div>'
+    pies = f["pies"] + [""] * len(urls)
     botones = "".join(
-        f'<button type="button" class="ver" aria-label="Ver imagen {i + 1} de {len(urls)} a pantalla completa">'
-        f'<img src="{e(u)}" alt="{e(f["titulo"])}, imagen {i + 1}" loading="lazy"></button>'
+        f'<figure><button type="button" class="ver" data-pie="{e(pies[i])}" aria-label="Ver imagen {i + 1} de {len(urls)} a pantalla completa">'
+        f'<img src="{e(u)}" alt="{e(pies[i] or f["titulo"] + ", imagen " + str(i + 1))}" loading="lazy"></button>'
+        + (f'<figcaption>{e(pies[i])}</figcaption>' if pies[i] else "") + '</figure>'
         for i, u in enumerate(urls))
     return f'<div class="galeria">{botones}</div>'
 
 
 def linea_corta(f):
-    return f'{f["fecha"] or "Sin fecha"}, {(f["tipo"] or "pieza").lower()}'
+    pieza = {"Foto": "foto", "Plano": "plano", "Libro": "libro", "Documento": "documento", "Expediente": "expediente"}.get(f["tipo"], "pieza")
+    if f["fecha_obra"] and f["fecha"] and anio(f) != anio(f, "fecha_obra"):
+        return f'obra {f["fecha_obra"]} · {pieza} {f["fecha"]}'
+    if f["fecha_obra"] and not f["fecha"]:
+        return f'obra {f["fecha_obra"]}, {pieza}'
+    return f'{f["fecha"] or "Sin fecha"}, {pieza}'
 
 
 def cita(f):
@@ -197,7 +209,10 @@ def falta(f, k):
 
 def datos_ficha(f):
     """Lo que se muestra en la ficha. Lo que no se sabe no aparece."""
-    filas = [("Fecha", e(f["fecha"] or "Sin fecha")), ("Tipo", e(f["tipo"]))]
+    filas = []
+    if f["fecha_obra"]:
+        filas.append(("Fecha de la obra", e(f["fecha_obra"])))
+    filas += [("Fecha de la pieza", e(f["fecha"] or ("Sin fecha" if not f["fecha_obra"] else "Por completar"))), ("Tipo", e(f["tipo"]))]
     if f["origen"]:
         filas.append(("Origen", e(ORIGEN_VISIBLE.get(f["origen"], f["origen"]))))
     autor = e(f["autor"]) + (f' <span class="papel">({e(f["papel"].lower())})</span>' if f["papel"] and f["autor"] else "")
@@ -345,7 +360,7 @@ LIBRO_EDITOR = ('<p class="lib-barra"><button type="button" id="lib-nuevo" class
 # Dirección del sitio público, para las descargas desde la página de Claude.
 PUBLICO = "https://ayarzah.github.io/modernistmo/"
 # Vistas que solo van en la página de Claude (privada).
-NUEVA = '<main id="v-nueva" data-t="Nueva ficha" hidden><div class="nueva"><form id="nueva-f" data-repo="{REPO}"><h1>Nueva ficha</h1><p>Solo el título y el tipo son obligatorios. Lo que no sepas, déjalo vacío: no aparecerá en la ficha.</p>\n<h2 class="grupo">Siempre</h2><div class="dos"><div><label for="f-id">Número</label><input id="f-id" type="text" inputmode="numeric" value="{siguiente}"></div>\n<div><label for="f-tipo">Tipo</label><select id="f-tipo">{opciones}</select></div></div>\n<div><label for="f-titulo">Título</label><input id="f-titulo" type="text"></div><div class="dos"><div><label for="f-fecha">Fecha</label><input id="f-fecha" type="text"><small>1954, ca. 1950 o década de 1950</small></div><div><label for="f-origen">Origen</label><select id="f-origen"><option value="">Sin clasificar</option>{opciones_origen}</select></div></div>\n<div class="dos"><div><label for="f-derechos">Derechos</label><select id="f-derechos"><option value="">Sin aclarar</option>{opciones_derechos}</select><small>Mira la página <a href="#derechos">Derechos</a> si dudas</small></div>\n<div><label for="f-derechos-detalle">Detalle de derechos</label><input id="f-derechos-detalle" type="text"><small>Quién dio el permiso o qué licencia trae, p. ej. CC BY-SA 4.0</small></div></div>\n<h2 class="grupo">Cuando se sepa</h2><div class="dos"><div><label for="f-autor">Autor</label><input id="f-autor" type="text"><small>Vacío se muestra como «sin identificar»</small></div><div><label for="f-papel">Papel del autor</label><input id="f-papel" type="text" list="papeles"><datalist id="papeles">{opciones_papel}</datalist><small>Arquitecto, fotógrafo, dibujante</small></div></div>\n<div class="dos"><div><label for="f-obra">Obra</label><input id="f-obra" type="text"><small>El edificio o proyecto</small></div><div><label for="f-lugar">Lugar</label><input id="f-lugar" type="text"><small>La ciudad</small></div></div>\n<div class="dos"><div><label for="f-fuente">Fuente</label><input id="f-fuente" type="text"><small>De dónde la obtuviste</small></div><div><label for="f-enlace">Enlace de la fuente</label><input id="f-enlace" type="url" inputmode="url"><small>Dirección https, si la hay</small></div></div>\n<div><label for="f-descripcion">Descripción</label><textarea id="f-descripcion" rows="2"></textarea><small>Una o dos líneas: qué es y qué muestra</small></div><div><label for="f-temas">Temas</label><input id="f-temas" type="text"><small>Separados por comas</small></div>\n<div id="f-fisico" hidden><h2 class="grupo">Original en papel</h2><div><label for="f-ubicacion">Ubicación física</label><input id="f-ubicacion" type="text"><small>Caja 2, carpeta 5</small></div><div class="dos"><div><label for="f-formato">Formato</label><input id="f-formato" type="text"><small>Papel vegetal, copia heliográfica, negativo</small></div><div><label for="f-dimensiones">Dimensiones</label><input id="f-dimensiones" type="text"><small>Alto × ancho, en cm</small></div></div></div>\n<h2 class="grupo">Imágenes y notas</h2><div id="nf-fotos-campo" hidden><label for="nf-fotos">Fotos desde tu dispositivo</label><input id="nf-fotos" type="file" accept="image/*" multiple><small>Elige una o varias. Se reducen a 1600 px por lado.</small><ul id="nf-lista" class="ed-fotos"></ul></div><div><label for="f-imagenes">Imágenes en otros sitios</label><input id="f-imagenes" type="text"><small>Separadas por comas. commons:Nombre.jpg, ia:identificador o una dirección https</small></div><div><label for="f-notas">Notas</label><textarea id="f-notas" rows="3"></textarea><small>Dudas, atribuciones</small></div></form>\n<section class="salida"><h2 id="nombre">items/{siguiente}.md</h2><pre id="md" tabindex="0"></pre><p><button type="button" id="nf-guardar" class="primario-nf" hidden>Guardar ficha</button><button type="button" id="nf-enviar" class="primario-nf" hidden>Enviar a Claude</button><button type="button" id="copiar">Copiar ficha</button><a id="github" hidden>Crear en GitHub</a></p><p id="nf-msg" role="status"></p><p id="msg" role="status">Escribe un título para empezar.</p></section></div></main>\n'
+NUEVA = '<main id="v-nueva" data-t="Nueva ficha" hidden><div class="nueva"><form id="nueva-f" data-repo="{REPO}"><h1>Nueva ficha</h1><p>Solo el título y el tipo son obligatorios. Lo que no sepas, déjalo vacío: no aparecerá en la ficha.</p>\n<h2 class="grupo">Siempre</h2><div class="dos"><div><label for="f-id">Número</label><input id="f-id" type="text" inputmode="numeric" value="{siguiente}"></div>\n<div><label for="f-tipo">Tipo</label><select id="f-tipo">{opciones}</select></div></div>\n<div><label for="f-titulo">Título</label><input id="f-titulo" type="text"></div><div class="dos"><div><label for="f-fecha_obra">Fecha de la obra</label><input id="f-fecha_obra" type="text"><small>Cuándo se proyectó o construyó: 1914, ca. 1950</small></div><div><label for="f-fecha">Fecha de la pieza</label><input id="f-fecha" type="text"><small>Cuándo se hizo la foto, el plano o el escaneo</small></div></div><div><label for="f-origen">Origen</label><select id="f-origen"><option value="">Sin clasificar</option>{opciones_origen}</select></div>\n<div class="dos"><div><label for="f-derechos">Derechos</label><select id="f-derechos"><option value="">Sin aclarar</option>{opciones_derechos}</select><small>Mira la página <a href="#derechos">Derechos</a> si dudas</small></div>\n<div><label for="f-derechos-detalle">Detalle de derechos</label><input id="f-derechos-detalle" type="text"><small>Quién dio el permiso o qué licencia trae, p. ej. CC BY-SA 4.0</small></div></div>\n<h2 class="grupo">Cuando se sepa</h2><div class="dos"><div><label for="f-autor">Autor</label><input id="f-autor" type="text"><small>Vacío se muestra como «sin identificar»</small></div><div><label for="f-papel">Papel del autor</label><input id="f-papel" type="text" list="papeles"><datalist id="papeles">{opciones_papel}</datalist><small>Arquitecto, fotógrafo, dibujante</small></div></div>\n<div class="dos"><div><label for="f-obra">Obra</label><input id="f-obra" type="text"><small>El edificio o proyecto</small></div><div><label for="f-lugar">Lugar</label><input id="f-lugar" type="text"><small>La ciudad</small></div></div>\n<div class="dos"><div><label for="f-fuente">Fuente</label><input id="f-fuente" type="text"><small>De dónde la obtuviste</small></div><div><label for="f-enlace">Enlace de la fuente</label><input id="f-enlace" type="url" inputmode="url"><small>Dirección https, si la hay</small></div></div>\n<div><label for="f-descripcion">Descripción</label><textarea id="f-descripcion" rows="2"></textarea><small>Una o dos líneas: qué es y qué muestra</small></div><div><label for="f-temas">Temas</label><input id="f-temas" type="text"><small>Separados por comas</small></div>\n<div id="f-fisico" hidden><h2 class="grupo">Original en papel</h2><div><label for="f-ubicacion">Ubicación física</label><input id="f-ubicacion" type="text"><small>Caja 2, carpeta 5</small></div><div class="dos"><div><label for="f-formato">Formato</label><input id="f-formato" type="text"><small>Papel vegetal, copia heliográfica, negativo</small></div><div><label for="f-dimensiones">Dimensiones</label><input id="f-dimensiones" type="text"><small>Alto × ancho, en cm</small></div></div></div>\n<h2 class="grupo">Imágenes y notas</h2><div id="nf-fotos-campo" hidden><label for="nf-fotos">Fotos desde tu dispositivo</label><input id="nf-fotos" type="file" accept="image/*" multiple><small>Elige una o varias. Se reducen a 1600 px por lado.</small><ul id="nf-lista" class="ed-fotos"></ul></div><div><label for="f-imagenes">Imágenes en otros sitios</label><input id="f-imagenes" type="text"><small>Separadas por comas. commons:Nombre.jpg, ia:identificador o una dirección https</small></div><div><label for="f-notas">Notas</label><textarea id="f-notas" rows="3"></textarea><small>Dudas, atribuciones</small></div></form>\n<section class="salida"><h2 id="nombre">items/{siguiente}.md</h2><pre id="md" tabindex="0"></pre><p><button type="button" id="nf-guardar" class="primario-nf" hidden>Guardar ficha</button><button type="button" id="nf-enviar" class="primario-nf" hidden>Enviar a Claude</button><button type="button" id="copiar">Copiar ficha</button><a id="github" hidden>Crear en GitHub</a></p><p id="nf-msg" role="status"></p><p id="msg" role="status">Escribe un título para empezar.</p></section></div></main>\n'
 PEND = '<main id="v-pendientes" data-t="Pendientes" hidden><div class="texto"><h1>Pendientes</h1><p>Cuántas fichas tienen los datos de siempre. Ubicación, formato y dimensiones solo cuentan en originales en papel.</p><ul class="barras">{barras}</ul><h2>Fichas</h2><p>Pulsa «Editar» para completar o corregir una ficha y añadir o quitar fotos.</p><p id="ed-resumen" role="status"></p><section id="editor" class="editor" hidden aria-labelledby="ed-cabeza"><h2 id="ed-cabeza" tabindex="-1">Editar</h2>\n<div id="ed-campos" class="ed-campos"></div>\n<h3>Fotos</h3><ul id="ed-fotos" class="ed-fotos"></ul>\n<div id="ed-fotos-campo" hidden><label for="ed-fotos-nuevas">Añadir fotos</label><input id="ed-fotos-nuevas" type="file" accept="image/*" multiple><small>Se reducen a 1600 px por lado antes de guardarse.</small></div>\n<p class="ed-botones"><button type="button" id="ed-guardar" class="primario">Guardar cambios</button><button type="button" id="ed-enviar" class="primario" hidden>Enviar a Claude</button><button type="button" id="ed-cerrar">Cerrar</button></p>\n<p id="ed-msg" role="status"></p></section><ul class="faltan">{faltan}</ul></div></main>\n'
 EXTRA_PRIVADO = '<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener(\'DOMContentLoaded\',r)).then(()=>document.querySelectorAll(\'input,textarea,select\').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test([\'\',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,\'\'].join().replace(/[A-Z]+/g,c=>\' \'+c)))was[e.id]=v(e)}));let n=0;for(const x of[\'keydown\',\'pointerdown\'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener(\'input\',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of[\'input\',\'change\'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>\n'
 
@@ -363,9 +378,8 @@ def construir():
     # Selección por décadas (barra fija abajo)
     decadas = {}
     for f in fichas:
-        a = anio(f)
-        d = a // 10 * 10 if a else None
-        decadas[d] = decadas.get(d, 0) + 1
+        for d in decadas_de(f) or [None]:
+            decadas[d] = decadas.get(d, 0) + 1
     conocidas = [d for d in decadas if d]
     botones_dec = []
     if conocidas:
@@ -387,7 +401,7 @@ def construir():
     for f in fichas:
         buscable = " ".join([f["id"], f["titulo"], f["autor"], f["obra"], f["lugar"], f["fuente"], f["descripcion"], " ".join(f["temas"])]).lower()
         tarjetas.append(
-            f'<li data-tipo="{e(f["tipo"])}" data-decada="{anio(f) // 10 * 10 if anio(f) else "sf"}" data-t="{e(buscable)}">'
+            f'<li data-tipo="{e(f["tipo"])}" data-decada="{" ".join(map(str, decadas_de(f))) or "sf"}" data-t="{e(buscable)}">'
             f'<a href="#pieza-{e(f["id"])}">{figura(f)}<strong>{e(f["titulo"])}</strong>'
             f'<span>{e(linea_corta(f))}</span><small>{e(f["id"])}</small></a></li>')
 
@@ -482,7 +496,7 @@ def construir():
 <main id="v-acerca" data-t="Acerca" hidden><div class="texto"><h1>Acerca del archivo</h1><p>Este archivo reúne material sobre arquitectura en Panamá: planos, fotografías, documentos, libros y expedientes de proyecto. Cada pieza tiene un número, una ficha y un lugar físico donde se guarda.</p><h2>Cómo se cataloga</h2><p>Cada ficha es un archivo de texto. Lo que no se sabe se deja vacío y aparece en la página de pendientes. Una fecha estimada se escribe con «ca.» delante; una atribución dudosa se explica en las notas.</p><h2>Qué se publica</h2><p>Solo material que puede ser público. Tener el objeto no equivale a tener sus derechos, así que cada ficha indica su situación.</p><h2>Si el sitio deja de actualizarse</h2><p>Las fichas están en texto simple y se pueden copiar completas. El catálogo también se descarga como <a href="{base}catalogo.csv">CSV</a> y <a href="{base}catalogo.json">JSON</a>. Con esos archivos, cualquier persona puede reconstruirlo.</p></div></main>
 <main id="v-etiquetas" data-t="Etiquetas" hidden><div class="etiquetas"><h1>Etiquetas</h1><p>Para imprimir, recortar y guardar junto a cada pieza. Así, quien encuentre la caja también encuentra la ficha.</p><ul>{etiquetas}</ul></div></main>
 <footer><p>Las obras de Héctor Ayarza en este archivo se publican bajo licencia <a href="https://creativecommons.org/licenses/by-nc/4.0/deed.es">CC BY-NC 4.0</a>. Las piezas de otros autores llevan sus propios derechos, indicados en cada ficha.</p></footer>
-<div id="visor" class="visor" hidden role="dialog" aria-modal="true" aria-label="Imágenes"><img id="visor-img" alt=""><button type="button" id="visor-ant" class="visor-ant" aria-label="Imagen anterior">‹</button><button type="button" id="visor-sig" class="visor-sig" aria-label="Imagen siguiente">›</button><button type="button" id="visor-cerrar" class="visor-cerrar" aria-label="Cerrar">×</button></div>
+<div id="visor" class="visor" hidden role="dialog" aria-modal="true" aria-label="Imágenes"><img id="visor-img" alt=""><p id="visor-pie" class="visor-pie" hidden></p><button type="button" id="visor-ant" class="visor-ant" aria-label="Imagen anterior">‹</button><button type="button" id="visor-sig" class="visor-sig" aria-label="Imagen siguiente">›</button><button type="button" id="visor-cerrar" class="visor-cerrar" aria-label="Cerrar">×</button></div>
 <nav class="decadas" aria-label="Décadas">{''.join(botones_dec)}</nav>
 <script>{guion}</script>{extra}
 </body></html>

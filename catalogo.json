@@ -4,6 +4,7 @@
     "titulo": "Ricardo J. Bermúdez – 100 años",
     "tipo": "Libro",
     "fecha": "2015",
+    "fecha_obra": "",
     "origen": "Creado por mí",
     "derechos": "Obra propia: CC BY-NC 4.0",
     "autor": "Héctor Ayarza",
@@ -29,6 +30,7 @@
       "imagenes/0003-5.jpg",
       "imagenes/0003-6.jpg"
     ],
+    "pies": [],
     "notas": ""
   },
   {
@@ -36,6 +38,7 @@
     "titulo": "Centro de interpretación de manglares y humedales de la Bahía de Panamá",
     "tipo": "Documento",
     "fecha": "2017",
+    "fecha_obra": "",
     "origen": "Creado por mí",
     "derechos": "Obra propia: CC BY-NC 4.0 (la tesis); la foto de portada es © G.F. Guala 2000, publicada con permiso del autor",
     "autor": "Héctor Ayarza",
@@ -56,6 +59,7 @@
     "imagenes": [
       "imagenes/0004-portada.jpg"
     ],
+    "pies": [],
     "notas": "Foto de portada: © G.F. Guala 2000, publicada con permiso del autor. No está bajo la licencia CC BY-NC 4.0 de la tesis."
   },
   {
@@ -63,6 +67,7 @@
     "titulo": "Corozal Farm - Dairy House",
     "tipo": "Expediente",
     "fecha": "1914",
+    "fecha_obra": "1914",
     "origen": "",
     "derechos": "Dominio público: planos de 1914; el render de la fachada es obra propia de Héctor Ayarza (CC BY-NC 4.0)",
     "autor": "",
@@ -82,13 +87,19 @@
       "imagenes/0014-2.jpg",
       "imagenes/0014-3.jpg"
     ],
+    "pies": [
+      "Render de la fachada · Héctor Ayarza",
+      "Plano · 1914",
+      "Plano · 1914"
+    ],
     "notas": "La primera imagen es un render de la fachada hecho por Héctor Ayarza, publicado bajo licencia CC BY-NC 4.0. Los planos de 1914 son de dominio público."
   },
   {
     "id": "0015",
     "titulo": "FAA Building",
     "tipo": "Foto",
-    "fecha": "Circa 1950",
+    "fecha": "ca. 1950",
+    "fecha_obra": "ca. 1950",
     "origen": "",
     "derechos": "Dominio público: fotos históricas; la foto a color actual es obra propia de Héctor Ayarza (CC BY-NC 4.0)",
     "autor": "",
@@ -109,6 +120,12 @@
       "imagenes/0015-3.jpg",
       "imagenes/0015-4.jpg"
     ],
+    "pies": [
+      "Foto histórica · ca. 1950",
+      "Foto histórica · ca. 1950",
+      "Foto histórica · ca. 1950",
+      "Foto actual · Héctor Ayarza"
+    ],
     "notas": "La última imagen es una foto actual del edificio tomada por Héctor Ayarza, publicada bajo licencia CC BY-NC 4.0. Las fotos históricas son de dominio público."
   },
   {
@@ -116,6 +133,7 @@
     "titulo": "Iglesia Luterana de Margarita",
     "tipo": "Foto",
     "fecha": "",
+    "fecha_obra": "",
     "origen": "Creado por mí",
     "derechos": "Obra propia: CC BY-NC 4.0",
     "autor": "Héctor Ayarza",
@@ -148,6 +166,7 @@
       "imagenes/0016-15.jpg",
       "imagenes/0016-16.jpg"
     ],
+    "pies": [],
     "notas": ""
   }
 ]
