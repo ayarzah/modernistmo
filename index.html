@@ -92,6 +92,8 @@ footer{margin:auto;padding:24px max(16px,3vw) 48px;border-top:1px solid var(--pl
 .visor-pie{position:absolute;left:0;right:0;bottom:0;margin:0;padding:12px 16px;text-align:center;color:#eee;background:rgba(0,0,0,.55);font-size:15px}
 
 .ficha.con-lector{grid-template-columns:minmax(0,1fr)}.ficha.con-lector .galeria{order:-1}.ficha.con-lector .info{max-width:760px}
+main[id^="v-pieza-"]{max-width:none}@media(min-width:641px){.ficha{grid-template-columns:minmax(280px,460px) minmax(0,1fr)}}
+.ficha.con-lector{grid-template-columns:minmax(0,1fr)}
 </style></head><body>
 <!-- Esta página se genera sola desde items/ con scripts/build.py. No la edites a mano: cambia las fichas. -->
 <header><nav aria-label="Principal"><a href="#inicio" aria-current=page>Catálogo</a><a href="#biblioteca">Biblioteca</a><a href="#etiquetas">Etiquetas</a><a href="#derechos">Derechos</a><a href="#acerca">Acerca</a></nav><div class="tipos" role="group" aria-labelledby="tipo-t"><span id="tipo-t">Tipo</span><button type="button" data-tipo="Foto" aria-pressed="false">Fotos <small>2</small></button><button type="button" data-tipo="Documento" aria-pressed="false">Documentos <small>1</small></button><button type="button" data-tipo="Libro" aria-pressed="false">Libros <small>1</small></button><button type="button" data-tipo="Expediente" aria-pressed="false">Expedientes <small>2</small></button></div></header>
@@ -207,6 +209,8 @@ const abrirLector = async lec => {
   let doc = null, n = 1, pintando = false, pendiente = null;
   // Cada página del PDF es una página sola. En pantallas anchas se ven de a dos, como un libro abierto,
   // con la portada sola al principio. En pantallas angostas, una página a la vez.
+  // En computadora el lector toma el alto de la ventana: el par de páginas cabe entero a la vista.
+  const ordenador = () => innerWidth >= 1024 || (innerWidth >= 700 && matchMedia('(hover: hover) and (pointer: fine)').matches);
   const ancha = () => innerWidth >= 700 && lec.querySelector('.lector-hoja').clientWidth >= 560;
   const vista = i => {
     if (!ancha() || i === 1) return [i];
@@ -229,7 +233,7 @@ const abrirLector = async lec => {
     const pags = await Promise.all(actual.map(j => doc.getPage(j)));
     const vs = pags.map(p => p.getViewport({scale: 1}));
     const caja = lec.querySelector('.lector-hoja');
-    const ancho = Math.max(280, caja.clientWidth), alto = document.fullscreenElement === lec ? innerHeight - 110 : Infinity;
+    const ancho = Math.max(280, caja.clientWidth), alto = document.fullscreenElement === lec ? innerHeight - 110 : ordenador() ? Math.max(320, innerHeight - 96) : Infinity;
     const anchoTotal = vs.reduce((t, v) => t + v.width, 0), altoMax = Math.max(...vs.map(v => v.height));
     const esc = Math.min(ancho / anchoTotal, alto / altoMax), dpr = devicePixelRatio || 1;
     const vv = pags.map(p => p.getViewport({scale: esc * dpr}));

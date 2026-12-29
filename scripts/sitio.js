@@ -87,6 +87,8 @@ const abrirLector = async lec => {
   let doc = null, n = 1, pintando = false, pendiente = null;
   // Cada página del PDF es una página sola. En pantallas anchas se ven de a dos, como un libro abierto,
   // con la portada sola al principio. En pantallas angostas, una página a la vez.
+  // En computadora el lector toma el alto de la ventana: el par de páginas cabe entero a la vista.
+  const ordenador = () => innerWidth >= 1024 || (innerWidth >= 700 && matchMedia('(hover: hover) and (pointer: fine)').matches);
   const ancha = () => innerWidth >= 700 && lec.querySelector('.lector-hoja').clientWidth >= 560;
   const vista = i => {
     if (!ancha() || i === 1) return [i];
@@ -109,7 +111,7 @@ const abrirLector = async lec => {
     const pags = await Promise.all(actual.map(j => doc.getPage(j)));
     const vs = pags.map(p => p.getViewport({scale: 1}));
     const caja = lec.querySelector('.lector-hoja');
-    const ancho = Math.max(280, caja.clientWidth), alto = document.fullscreenElement === lec ? innerHeight - 110 : Infinity;
+    const ancho = Math.max(280, caja.clientWidth), alto = document.fullscreenElement === lec ? innerHeight - 110 : ordenador() ? Math.max(320, innerHeight - 96) : Infinity;
     const anchoTotal = vs.reduce((t, v) => t + v.width, 0), altoMax = Math.max(...vs.map(v => v.height));
     const esc = Math.min(ancho / anchoTotal, alto / altoMax), dpr = devicePixelRatio || 1;
     const vv = pags.map(p => p.getViewport({scale: esc * dpr}));
