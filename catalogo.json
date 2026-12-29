@@ -269,5 +269,27 @@
     ],
     "enlace": "",
     "notas": "La primera imagen es un render de la fachada hecho por Héctor Ayarza, publicado bajo licencia CC BY-NC 4.0. Los planos de 1914 son de dominio público."
+  },
+  {
+    "id": "0015",
+    "titulo": "FAA Building",
+    "fecha": "Circa 1950",
+    "tipo": "Foto",
+    "autor": "",
+    "lugar": "Panamá",
+    "descripcion": "Centro de aproximación aérea",
+    "procedencia": "",
+    "formato": "",
+    "dimensiones": "",
+    "derechos": "Dominio público",
+    "ubicacion": "",
+    "temas": [],
+    "imagenes": [
+      "imagenes/0015-1.jpg",
+      "imagenes/0015-2.jpg",
+      "imagenes/0015-3.jpg"
+    ],
+    "enlace": "",
+    "notas": ""
   }
 ]
