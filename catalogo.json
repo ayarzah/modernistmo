@@ -37,7 +37,7 @@
     "tipo": "Documento",
     "fecha": "2017",
     "origen": "Creado por mí",
-    "derechos": "Obra propia: CC BY-NC 4.0",
+    "derechos": "Obra propia: CC BY-NC 4.0 (la tesis); la foto de portada es © G.F. Guala 2000, publicada con permiso del autor",
     "autor": "Héctor Ayarza",
     "papel": "Arquitecto",
     "obra": "",
@@ -54,9 +54,9 @@
       "tesis"
     ],
     "imagenes": [
-      "imagenes/0004-1.jpg"
+      "imagenes/0004-portada.jpg"
     ],
-    "notas": ""
+    "notas": "Foto de portada: © G.F. Guala 2000, publicada con permiso del autor. No está bajo la licencia CC BY-NC 4.0 de la tesis."
   },
   {
     "id": "0014",
