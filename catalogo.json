@@ -69,7 +69,7 @@
     "fecha": "2018",
     "fecha_obra": "1914",
     "origen": "Copia digital de fuente conocida",
-    "derechos": "Licencia de la fuente: planos de 1914; el render de la fachada es obra propia de Héctor Ayarza (CC BY-NC 4.0)",
+    "derechos": "Dominio público: planos de 1914; el render de la fachada es obra propia de Héctor Ayarza (CC BY-NC 4.0)",
     "autor": "",
     "papel": "",
     "obra": "",
@@ -88,9 +88,9 @@
       "imagenes/0014-3.jpg"
     ],
     "pies": [
-      "Render de la fachada · Héctor Ayarza",
-      "Plano · 1914",
-      "Plano · 1914"
+      "Render de la fachada · Héctor Ayarza · CC BY-NC 4.0",
+      "Plano · 1914 · Dominio público",
+      "Plano · 1914 · Dominio público"
     ],
     "notas": "La primera imagen es un render de la fachada hecho por Héctor Ayarza, publicado bajo licencia CC BY-NC 4.0. Los planos de 1914 son de dominio público."
   },
@@ -101,7 +101,7 @@
     "fecha": "2014",
     "fecha_obra": "ca. 1950",
     "origen": "Copia digital de fuente desconocida",
-    "derechos": "Licencia de la fuente: fotos históricas; la foto a color actual es obra propia de Héctor Ayarza (CC BY-NC 4.0)",
+    "derechos": "Dominio público: fotos históricas; la foto a color actual es obra propia de Héctor Ayarza (CC BY-NC 4.0)",
     "autor": "",
     "papel": "",
     "obra": "",
@@ -121,10 +121,10 @@
       "imagenes/0015-4.jpg"
     ],
     "pies": [
-      "Foto histórica · ca. 1950",
-      "Foto histórica · ca. 1950",
-      "Foto histórica · ca. 1950",
-      "Foto actual · Héctor Ayarza"
+      "Foto histórica · ca. 1950 · Dominio público",
+      "Foto histórica · ca. 1950 · Dominio público",
+      "Foto histórica · ca. 1950 · Dominio público",
+      "Foto actual · Héctor Ayarza · CC BY-NC 4.0"
     ],
     "notas": "La última imagen es una foto actual del edificio tomada por Héctor Ayarza, publicada bajo licencia CC BY-NC 4.0. Las fotos históricas son de dominio público."
   },
