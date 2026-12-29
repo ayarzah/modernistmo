@@ -84,58 +84,66 @@ const abrirLector = async lec => {
   if (lec.dataset.listo) return;
   lec.dataset.listo = '1';
   const canvas = lec.querySelector('canvas'), aviso = lec.querySelector('.lector-cargando'), pag = lec.querySelector('.lector-pag');
-  let doc = null, n = 1, lado = 0, pintando = false, pendiente = null;
-  // Cada página del PDF ya es una doble página. En pantallas angostas se muestra una mitad a la vez.
-  const angosta = () => lec.querySelector('.lector-hoja').clientWidth < 640;
-  const doble = p => { const v = p.getViewport({scale: 1}); return v.width > v.height * 1.2; };
+  let doc = null, n = 1, pintando = false, pendiente = null;
+  // Cada página del PDF es una página sola. En pantallas anchas se ven de a dos, como un libro abierto,
+  // con la portada sola al principio. En pantallas angostas, una página a la vez.
+  const ancha = () => innerWidth >= 700 && lec.querySelector('.lector-hoja').clientWidth >= 560;
+  const vista = i => {
+    if (!ancha() || i === 1) return [i];
+    const izq = i % 2 === 0 ? i : i - 1;
+    return izq + 1 <= doc.numPages ? [izq, izq + 1] : [izq];
+  };
   try {
     const lib = await cargarPdfjs();
     doc = await lib.getDocument(lec.dataset.pdf).promise;
   } catch {
-    aviso.textContent = 'No se pudo abrir el documento aquí. Usa «Descargar PDF».';
+    aviso.textContent = 'No se pudo abrir el documento aquí. Intenta recargar la página.';
     lec.querySelectorAll('.lector-ant,.lector-sig,.lector-pantalla').forEach(b => b.hidden = true);
     return;
   }
-  let partida = false;
-  const pintar = async (i, l = 0) => {
-    if (pintando) { pendiente = [i, l]; return; }
-    pintando = true; n = i;
-    const p = await doc.getPage(i);
-    partida = angosta() && doble(p); lado = partida ? l : 0;
+  let actual = [1];
+  const pintar = async i => {
+    if (pintando) { pendiente = i; return; }
+    pintando = true;
+    actual = vista(i); n = actual[0];
+    const pags = await Promise.all(actual.map(j => doc.getPage(j)));
+    const vs = pags.map(p => p.getViewport({scale: 1}));
     const caja = lec.querySelector('.lector-hoja');
     const ancho = Math.max(280, caja.clientWidth), alto = document.fullscreenElement === lec ? innerHeight - 110 : Infinity;
-    const v1 = p.getViewport({scale: 1}), ancho1 = partida ? v1.width / 2 : v1.width;
-    const esc = Math.min(ancho / ancho1, alto / v1.height), dpr = devicePixelRatio || 1;
-    const v = p.getViewport({scale: esc * dpr});
-    const w = partida ? Math.floor(v.width / 2) : v.width;
-    canvas.width = w; canvas.height = v.height;
+    const anchoTotal = vs.reduce((t, v) => t + v.width, 0), altoMax = Math.max(...vs.map(v => v.height));
+    const esc = Math.min(ancho / anchoTotal, alto / altoMax), dpr = devicePixelRatio || 1;
+    const vv = pags.map(p => p.getViewport({scale: esc * dpr}));
+    const w = Math.floor(vv.reduce((t, v) => t + v.width, 0)), h = Math.floor(Math.max(...vv.map(v => v.height)));
+    canvas.width = w; canvas.height = h;
     canvas.style.width = w / dpr + 'px';
-    await p.render({canvasContext: canvas.getContext('2d'), viewport: v, transform: partida && lado ? [1, 0, 0, 1, -w, 0] : null}).promise;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h);
+    let x = 0;
+    for (let k = 0; k < pags.length; k++) {
+      await pags[k].render({canvasContext: ctx, viewport: vv[k], transform: x ? [1, 0, 0, 1, x, 0] : null}).promise;
+      x += Math.floor(vv[k].width);
+    }
     aviso.hidden = true;
-    pag.textContent = (partida ? (lado ? 'Derecha' : 'Izquierda') + ', doble página ' : 'Doble página ') + n + ' de ' + doc.numPages;
-    lec.querySelector('.lector-ant').disabled = n <= 1 && lado === 0; lec.querySelector('.lector-sig').disabled = n >= doc.numPages && (!partida || lado === 1);
+    const ult = actual[actual.length - 1];
+    pag.textContent = (actual.length > 1 ? 'Páginas ' + n + '-' + ult : 'Página ' + n) + ' de ' + doc.numPages;
+    lec.querySelector('.lector-ant').disabled = n <= 1; lec.querySelector('.lector-sig').disabled = ult >= doc.numPages;
     pintando = false;
-    if (pendiente) { const [j, k] = pendiente; pendiente = null; pintar(j, k); }
+    if (pendiente !== null) { const j = pendiente; pendiente = null; pintar(j); }
   };
   const ir = d => {
-    if (partida) {
-      if (d > 0 && lado === 0) return pintar(n, 1);
-      if (d < 0 && lado === 1) return pintar(n, 0);
-      const j = n + d; if (j < 1 || j > doc.numPages) return;
-      return pintar(j, d > 0 ? 0 : 1);
-    }
-    const j = Math.min(doc.numPages, Math.max(1, n + d)); if (j !== n) pintar(j);
+    const j = d > 0 ? actual[actual.length - 1] + 1 : actual[0] - 1;
+    if (j >= 1 && j <= doc.numPages) pintar(j);
   };
   lec.querySelector('.lector-ant').addEventListener('click', () => ir(-1));
   lec.querySelector('.lector-sig').addEventListener('click', () => ir(1));
   lec.querySelector('.lector-pantalla').addEventListener('click', () => document.fullscreenElement ? document.exitFullscreen() : lec.requestFullscreen?.());
   lec.querySelector('.lector-pantalla').hidden = !lec.requestFullscreen;
-  document.addEventListener('fullscreenchange', () => { lec.querySelector('.lector-pantalla').textContent = document.fullscreenElement === lec ? 'Salir de pantalla completa' : 'Pantalla completa'; pintar(n, lado); });
+  document.addEventListener('fullscreenchange', () => { lec.querySelector('.lector-pantalla').textContent = document.fullscreenElement === lec ? 'Salir de pantalla completa' : 'Pantalla completa'; pintar(n); });
   addEventListener('keydown', ev => { if (lec.closest('main').hidden || /input|textarea|select/i.test(ev.target.tagName)) return; if (ev.key === 'ArrowLeft') ir(-1); else if (ev.key === 'ArrowRight') ir(1); });
   let x0 = null;
   canvas.addEventListener('touchstart', ev => { x0 = ev.touches[0].clientX; }, {passive: true});
   canvas.addEventListener('touchend', ev => { if (x0 === null) return; const dx = ev.changedTouches[0].clientX - x0; if (Math.abs(dx) > 40) ir(dx < 0 ? 1 : -1); x0 = null; });
-  let t = null; addEventListener('resize', () => { clearTimeout(t); t = setTimeout(() => !lec.closest('main').hidden && pintar(n, lado), 200); });
+  let t = null; addEventListener('resize', () => { clearTimeout(t); t = setTimeout(() => !lec.closest('main').hidden && pintar(n), 200); });
   pintar(1);
 };
 const verLectores = () => all('main:not([hidden]) .lector').forEach(abrirLector);

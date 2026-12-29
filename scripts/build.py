@@ -162,7 +162,7 @@ def lector(f):
             f'<div class="lector-hoja"><canvas aria-label="Página del documento"></canvas><p class="lector-cargando">Cargando el documento…</p></div>'
             f'<div class="lector-barra"><button type="button" class="lector-ant" aria-label="Página anterior">‹</button>'
             f'<span class="lector-pag" aria-live="polite"></span><button type="button" class="lector-sig" aria-label="Página siguiente">›</button>'
-            f'<button type="button" class="lector-pantalla">Pantalla completa</button><a class="lector-bajar" href="{e(doc)}" download>Descargar PDF</a></div></section>')
+            f'<button type="button" class="lector-pantalla">Pantalla completa</button></div></section>')
 
 
 def galeria(f):
@@ -419,7 +419,7 @@ def construir():
             pie += f'<a href="#pieza-{fichas[i + 1]["id"]}">Siguiente: {e(fichas[i + 1]["titulo"])}</a>'
         editar = f'<p><small><a href="https://github.com/{e(REPO)}/edit/main/items/{e(f["id"])}.md">Corregir esta ficha en GitHub</a></small></p>'
         vistas.append(
-            f'<main id="v-pieza-{e(f["id"])}" data-t="{e(f["titulo"])}" hidden><article class="ficha"><div class="info">'
+            f'<main id="v-pieza-{e(f["id"])}" data-t="{e(f["titulo"])}" hidden><article class="ficha{" con-lector" if f["documento"] and publicable(f) else ""}"><div class="info">'
             f'<p class="num">{e(f["id"])}</p><h1>{e(f["titulo"])}</h1><p class="desc">{e(f["descripcion"])}</p>'
             f'<dl>{datos}</dl>{notas}<h2>Cómo citar</h2><p>{e(cita(f))}</p>{editar}</div>{galeria(f)}</article>'
             f'<nav class="pie" aria-label="Otras piezas">{pie}</nav></main>')
