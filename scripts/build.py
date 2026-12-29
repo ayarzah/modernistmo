@@ -334,12 +334,17 @@ def vista_biblioteca(libros, privado=False):
         f'<p><button type="submit" class="enviar"{"" if activo else " disabled"}>Enviar solicitud</button></p>{aviso}'
         f'<p><small>Tus datos solo se usan para responder a esta solicitud.</small></p></form></section>')
     if not activo and not privado:
-        formulario = '<p class="nota-form">Pronto podrás pedir acceso a estos libros desde esta página.</p>'
+        formulario = ANUNCIO
     elif not activo:
-        formulario = formulario.replace('<section id="solicitar"', '<p class="nota-form">Vista previa: en el sitio público este formulario y los botones «Solicitar acceso» no aparecen hasta que configures Formspree.</p><section id="solicitar"')
+        formulario = ANUNCIO + formulario.replace('<section id="solicitar"', '<p class="nota-form">Vista previa: en el sitio público este formulario y los botones «Solicitar acceso» no aparecen hasta que configures Formspree.</p><section id="solicitar"')
     return (f'<main id="v-biblioteca" data-t="Biblioteca" hidden><div class="biblioteca"><h1>Biblioteca</h1>'
             f'<p class="intro">Libros de arquitectura de la biblioteca de Héctor Ayarza. No se prestan en línea: se consultan con cita previa.</p>'
             f'{lista}{formulario}</div></main>\n')
+
+
+# Aviso del sitio público mientras el formulario no está activo.
+ANUNCIO = ('<aside class="anuncio" aria-label="Anuncio"><p class="anuncio-et">Anuncio</p>'
+           '<p>Pronto podrás pedir acceso a estos libros desde esta página.</p></aside>')
 
 
 # Editor de libros (solo en la página de Claude).
