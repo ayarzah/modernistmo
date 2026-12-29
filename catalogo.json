@@ -292,5 +292,40 @@
     ],
     "enlace": "",
     "notas": "La última imagen es una foto actual del edificio tomada por Héctor Ayarza, publicada bajo licencia CC BY-NC 4.0. Las fotos históricas son de dominio público."
+  },
+  {
+    "id": "0016",
+    "titulo": "Iglesia Luterana de Margarita",
+    "fecha": "",
+    "tipo": "Foto",
+    "autor": "",
+    "lugar": "Colón, Panamá",
+    "descripcion": "",
+    "procedencia": "",
+    "formato": "",
+    "dimensiones": "",
+    "derechos": "Obra propia: CC BY-NC 4.0",
+    "ubicacion": "",
+    "temas": [],
+    "imagenes": [
+      "imagenes/0016-1.jpg",
+      "imagenes/0016-2.jpg",
+      "imagenes/0016-3.jpg",
+      "imagenes/0016-4.jpg",
+      "imagenes/0016-5.jpg",
+      "imagenes/0016-6.jpg",
+      "imagenes/0016-7.jpg",
+      "imagenes/0016-8.jpg",
+      "imagenes/0016-9.jpg",
+      "imagenes/0016-10.jpg",
+      "imagenes/0016-11.jpg",
+      "imagenes/0016-12.jpg",
+      "imagenes/0016-13.jpg",
+      "imagenes/0016-14.jpg",
+      "imagenes/0016-15.jpg",
+      "imagenes/0016-16.jpg"
+    ],
+    "enlace": "",
+    "notas": ""
   }
 ]
