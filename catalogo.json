@@ -12,6 +12,7 @@
     "lugar": "Panamá",
     "fuente": "",
     "enlace": "",
+    "documento": "",
     "descripcion": "Libro del proyecto MODERNISTMO sobre el arquitecto Ricardo J. Bermúdez.",
     "ubicacion": "",
     "formato": "Impreso",
@@ -36,13 +37,14 @@
     "tipo": "Documento",
     "fecha": "2017",
     "origen": "Creado por mí",
-    "derechos": "",
+    "derechos": "Obra propia: CC BY-NC 4.0",
     "autor": "Héctor Ayarza",
     "papel": "Arquitecto",
     "obra": "",
     "lugar": "Bahía de Panamá",
     "fuente": "",
     "enlace": "",
+    "documento": "documentos/0004.pdf",
     "descripcion": "Trabajo de graduación, Universidad de Panamá.",
     "ubicacion": "",
     "formato": "",
@@ -51,7 +53,9 @@
       "humedales",
       "tesis"
     ],
-    "imagenes": [],
+    "imagenes": [
+      "imagenes/0004-1.jpg"
+    ],
     "notas": ""
   },
   {
@@ -67,6 +71,7 @@
     "lugar": "Panamá",
     "fuente": "",
     "enlace": "",
+    "documento": "",
     "descripcion": "Planos de lo que hoy es parte del Hospital Veterinario de la Universidad de Panamá en Corozal.",
     "ubicacion": "",
     "formato": "",
@@ -92,6 +97,7 @@
     "lugar": "Panamá",
     "fuente": "",
     "enlace": "",
+    "documento": "",
     "descripcion": "Centro de aproximación aérea",
     "ubicacion": "",
     "formato": "",
@@ -118,6 +124,7 @@
     "lugar": "Colón, Panamá",
     "fuente": "",
     "enlace": "",
+    "documento": "",
     "descripcion": "",
     "ubicacion": "",
     "formato": "",

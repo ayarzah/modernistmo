@@ -69,10 +69,68 @@ all('.portada img').forEach(img => {
   const cambiar = () => { img.closest('.portada').innerHTML = '<svg viewBox="0 0 200 150" aria-hidden="true"><path class="h" d="M60 16h80v118H60z"/><path class="p" d="M60 16h12v118H60z"/><path d="M84 42h44M84 52h30"/></svg>'; };
   img.addEventListener('error', cambiar); if (img.complete && !img.naturalWidth) cambiar();
 });
+// Lector de PDF (fichas con documento). Carga PDF.js solo cuando se abre una ficha que lo tiene.
+const PDFJS = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+let pdfjsListo = null;
+const cargarPdfjs = () => pdfjsListo || (pdfjsListo = new Promise((ok, mal) => {
+  if (window.pdfjsLib) return ok(window.pdfjsLib);
+  const sc = document.createElement('script');
+  sc.src = PDFJS + 'pdf.min.js';
+  sc.onload = () => { window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS + 'pdf.worker.min.js'; ok(window.pdfjsLib); };
+  sc.onerror = mal;
+  document.head.append(sc);
+}));
+const abrirLector = async lec => {
+  if (lec.dataset.listo) return;
+  lec.dataset.listo = '1';
+  const canvas = lec.querySelector('canvas'), aviso = lec.querySelector('.lector-cargando'), pag = lec.querySelector('.lector-pag');
+  let doc = null, n = 1, pintando = false, pendiente = null;
+  try {
+    const lib = await cargarPdfjs();
+    doc = await lib.getDocument(lec.dataset.pdf).promise;
+  } catch {
+    aviso.textContent = 'No se pudo abrir el documento aquí. Usa «Descargar PDF».';
+    lec.querySelectorAll('.lector-ant,.lector-sig,.lector-pantalla').forEach(b => b.hidden = true);
+    return;
+  }
+  const pintar = async i => {
+    if (pintando) { pendiente = i; return; }
+    pintando = true; n = i;
+    const p = await doc.getPage(i);
+    const caja = lec.querySelector('.lector-hoja');
+    const ancho = Math.max(300, caja.clientWidth), alto = document.fullscreenElement === lec ? innerHeight - 110 : Infinity;
+    const v1 = p.getViewport({scale: 1});
+    const esc = Math.min(ancho / v1.width, alto / v1.height), dpr = devicePixelRatio || 1;
+    const v = p.getViewport({scale: esc * dpr});
+    canvas.width = v.width; canvas.height = v.height;
+    canvas.style.width = v.width / dpr + 'px';
+    await p.render({canvasContext: canvas.getContext('2d'), viewport: v}).promise;
+    aviso.hidden = true;
+    pag.textContent = 'Página ' + n + ' de ' + doc.numPages;
+    lec.querySelector('.lector-ant').disabled = n <= 1; lec.querySelector('.lector-sig').disabled = n >= doc.numPages;
+    pintando = false;
+    if (pendiente) { const j = pendiente; pendiente = null; pintar(j); }
+  };
+  const ir = d => { const j = Math.min(doc.numPages, Math.max(1, n + d)); if (j !== n) pintar(j); };
+  lec.querySelector('.lector-ant').addEventListener('click', () => ir(-1));
+  lec.querySelector('.lector-sig').addEventListener('click', () => ir(1));
+  lec.querySelector('.lector-pantalla').addEventListener('click', () => document.fullscreenElement ? document.exitFullscreen() : lec.requestFullscreen?.());
+  lec.querySelector('.lector-pantalla').hidden = !lec.requestFullscreen;
+  document.addEventListener('fullscreenchange', () => { lec.querySelector('.lector-pantalla').textContent = document.fullscreenElement === lec ? 'Salir de pantalla completa' : 'Pantalla completa'; pintar(n); });
+  addEventListener('keydown', ev => { if (lec.closest('main').hidden || /input|textarea|select/i.test(ev.target.tagName)) return; if (ev.key === 'ArrowLeft') ir(-1); else if (ev.key === 'ArrowRight') ir(1); });
+  let x0 = null;
+  canvas.addEventListener('touchstart', ev => { x0 = ev.touches[0].clientX; }, {passive: true});
+  canvas.addEventListener('touchend', ev => { if (x0 === null) return; const dx = ev.changedTouches[0].clientX - x0; if (Math.abs(dx) > 40) ir(dx < 0 ? 1 : -1); x0 = null; });
+  let t = null; addEventListener('resize', () => { clearTimeout(t); t = setTimeout(() => !lec.closest('main').hidden && pintar(n), 200); });
+  pintar(1);
+};
+const verLectores = () => all('main:not([hidden]) .lector').forEach(abrirLector);
+addEventListener('hashchange', () => setTimeout(verLectores, 0));
+
 // Vistas: cada sección se abre por su dirección (#pieza-0001, #nueva, …).
 const vistas = all('main');
 const ir = () => { const k = location.hash.slice(1) || 'inicio', m = $('v-' + k) || vistas[0]; vistas.forEach(x => x.hidden = x !== m); document.title = m.dataset.t === 'Modernistmo' ? 'Modernistmo' : m.dataset.t + ' · Modernistmo'; all('header a').forEach(a => a.hash === '#' + m.id.slice(2) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')); scrollTo(0, 0); };
-addEventListener('hashchange', ir); ir();
+addEventListener('hashchange', ir); ir(); verLectores();
 
 // Visor de imágenes a pantalla completa: flechas, teclado y gesto de deslizar.
 {

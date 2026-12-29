@@ -80,3 +80,8 @@ footer{margin:auto;padding:24px max(16px,3vw) 48px;border-top:1px solid var(--pl
 #lib-quitar{min-height:40px;margin-top:8px;background:none;border:1px solid var(--sub)}.ed-campos .ancho{grid-column:1/-1}
 .libros .editar-libro{align-self:flex-start;min-height:36px;padding:0 12px;margin-top:6px;background:none;border:0;text-decoration:underline}.libros .por-subir{font-size:13px;font-weight:500;background:var(--am);color:#111;padding:2px 6px;align-self:flex-start;margin-top:6px}
 @media(max-width:640px){.lib-cuerpo{grid-template-columns:minmax(0,1fr)}}
+.lector{display:flex;flex-direction:column;gap:10px;background:var(--pl);padding:12px}.lector-hoja{position:relative;display:grid;place-items:center;min-height:240px}
+.lector canvas{display:block;max-width:100%;height:auto;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2)}.lector-cargando{position:absolute;margin:0;color:var(--sub)}
+.lector-barra{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.lector-barra button,.lector-barra a{min-height:44px;padding:0 14px;display:inline-flex;align-items:center;background:var(--bg);border:1px solid var(--ink);text-decoration:none}
+.lector-ant,.lector-sig{font-size:24px;min-width:44px;justify-content:center}.lector-pag{min-width:9ch;text-align:center;font-variant-numeric:tabular-nums}.lector-bajar{margin-left:auto}
+.lector:fullscreen{background:#111;justify-content:center;padding:16px}.lector:fullscreen .lector-hoja{flex:1}.lector:fullscreen canvas{max-height:calc(100vh - 100px);width:auto}.lector:fullscreen .lector-barra{justify-content:center}

@@ -22,12 +22,12 @@ REPO = "ayarzah/Modernistmo"
 
 # Orden de los campos en cada ficha.
 TEXTOS = ["titulo", "tipo", "fecha", "origen", "derechos", "autor", "papel", "obra", "lugar",
-          "fuente", "enlace", "descripcion", "ubicacion", "formato", "dimensiones"]
+          "fuente", "enlace", "documento", "descripcion", "ubicacion", "formato", "dimensiones"]
 CAMPOS = TEXTOS + ["temas", "imagenes"]
 EXTRA = []
 NOMBRES = {"titulo": "Título", "tipo": "Tipo", "fecha": "Fecha", "origen": "Origen", "derechos": "Derechos",
            "autor": "Autor", "papel": "Papel del autor", "obra": "Obra", "lugar": "Lugar", "fuente": "Fuente",
-           "enlace": "Enlace de la fuente", "descripcion": "Descripción", "ubicacion": "Ubicación física",
+           "enlace": "Enlace de la fuente", "documento": "Documento PDF", "descripcion": "Descripción", "ubicacion": "Ubicación física",
            "formato": "Formato", "dimensiones": "Dimensiones", "temas": "Temas", "imagenes": "Imágenes"}
 # Opciones fijas del campo Origen. Solo la primera (un original en papel) lleva ubicación, formato y dimensiones.
 ORIGENES = ["Digitalización de un original mío", "Creado por mí", "Editado por mí a partir de otra pieza",
@@ -148,8 +148,22 @@ def figura(f, grande=False):
     return f'<div class="fig"><svg viewBox="0 0 200 150" aria-hidden="true">{dib}</svg><span>Sin imagen</span></div>'
 
 
+def lector(f):
+    """Lector del PDF de la ficha: pasar páginas, pantalla completa y descargar."""
+    doc = f["documento"]
+    if not (re.match(r"^[\w./-]+\.pdf$", doc) and ".." not in doc):
+        return ""
+    return (f'<section class="lector" data-pdf="{e(doc)}" aria-label="Leer el documento">'
+            f'<div class="lector-hoja"><canvas aria-label="Página del documento"></canvas><p class="lector-cargando">Cargando el documento…</p></div>'
+            f'<div class="lector-barra"><button type="button" class="lector-ant" aria-label="Página anterior">‹</button>'
+            f'<span class="lector-pag" aria-live="polite"></span><button type="button" class="lector-sig" aria-label="Página siguiente">›</button>'
+            f'<button type="button" class="lector-pantalla">Pantalla completa</button><a class="lector-bajar" href="{e(doc)}" download>Descargar PDF</a></div></section>')
+
+
 def galeria(f):
     """Imágenes de la ficha en dos columnas; cada una abre el visor a pantalla completa."""
+    if f["documento"] and publicable(f) and lector(f):
+        return f'<div class="galeria sola">{lector(f)}</div>'
     urls = [u for u in map(imagen_url, f["imagenes"]) if u]
     if not urls or not publicable(f):
         return f'<div class="galeria sola">{figura(f, True)}</div>'
