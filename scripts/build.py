@@ -239,7 +239,7 @@ def leer_libro(ruta):
                 k, v = linea.split(":", 1)
                 libro[k.strip()] = str(valor(v) or "").strip()
     # Un libro puede traer varios ISBN, separados por punto y coma. El primero manda para la portada.
-    libro["isbns"] = [re.sub(r"[^0-9Xx]", "", x).upper() for x in re.split(r"[;,]", libro["isbn"] or ruta.stem) if x.strip()]
+    libro["isbns"] = [re.sub(r"[^0-9Xx]", "", x).upper() for x in re.split(r"[;,]", libro["isbn"] or (ruta.stem if re.fullmatch(r"[0-9Xx-]{10,17}", ruta.stem) else "")) if x.strip()]
     libro["isbn"] = libro["isbns"][0] if libro["isbns"] else ""
     libro["notas"] = m.group(2).strip() if m else ""
     libro["id"] = ruta.stem
