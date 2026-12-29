@@ -118,10 +118,15 @@ const abrirLector = async lec => {
     canvas.style.width = w / dpr + 'px';
     const ctx = canvas.getContext('2d');
     ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h);
+    // PDF.js pinta de blanco todo el lienzo antes de cada página, así que cada página
+    // se dibuja aparte y luego se pega en su lugar.
     let x = 0;
     for (let k = 0; k < pags.length; k++) {
-      await pags[k].render({canvasContext: ctx, viewport: vv[k], transform: x ? [1, 0, 0, 1, x, 0] : null}).promise;
-      x += Math.floor(vv[k].width);
+      const aparte = document.createElement('canvas');
+      aparte.width = Math.floor(vv[k].width); aparte.height = Math.floor(vv[k].height);
+      await pags[k].render({canvasContext: aparte.getContext('2d'), viewport: vv[k]}).promise;
+      ctx.drawImage(aparte, x, 0);
+      x += aparte.width;
     }
     aviso.hidden = true;
     const ult = actual[actual.length - 1];
