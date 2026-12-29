@@ -168,18 +168,30 @@ def lector(f):
 
 def galeria(f):
     """Imágenes de la ficha en dos columnas; cada una abre el visor a pantalla completa."""
-    if f["documento"] and publicable(f) and lector(f):
-        return f'<div class="galeria sola">{lector(f)}</div>'
+    con_lector = bool(f["documento"] and publicable(f) and lector(f))
     urls = [u for u in map(imagen_url, f["imagenes"]) if u]
+    pies = f["pies"] + [""] * len(urls)
+    if con_lector:
+        # Con documento: el lector va arriba y las fotos (menos la portada) debajo de los datos.
+        fotos = [(u, pies[i]) for i, u in enumerate(urls) if "portada" not in u.rsplit("/", 1)[-1]]
+        caja = f'<div class="galeria sola">{lector(f)}</div>'
+        if not fotos:
+            return caja
+        urls, pies = [u for u, _ in fotos], [p for _, p in fotos] + [""]
+        return caja + '<h2 class="fotos-titulo">Fotos</h2>' + galeria_botones(f, urls, pies, " fotos-lector")
     if not urls or not publicable(f):
         return f'<div class="galeria sola">{figura(f, True)}</div>'
-    pies = f["pies"] + [""] * len(urls)
+    return galeria_botones(f, urls, pies, "")
+
+
+def galeria_botones(f, urls, pies, clase):
+    """Botones de la galería; cada imagen abre el visor a pantalla completa."""
     botones = "".join(
         f'<figure><button type="button" class="ver" data-pie="{e(pies[i])}" aria-label="Ver imagen {i + 1} de {len(urls)} a pantalla completa">'
         f'<img src="{e(u)}" alt="{e(pies[i] or f["titulo"] + ", imagen " + str(i + 1))}" loading="lazy"></button>'
         + (f'<figcaption>{e(pies[i])}</figcaption>' if pies[i] else "") + '</figure>'
         for i, u in enumerate(urls))
-    return f'<div class="galeria">{botones}</div>'
+    return f'<div class="galeria{clase}">{botones}</div>'
 
 
 def linea_corta(f):
