@@ -20,16 +20,27 @@ from pathlib import Path
 RAIZ = Path(__file__).resolve().parent.parent
 REPO = "ayarzah/Modernistmo"
 
-CAMPOS = ["titulo", "fecha", "tipo", "autor", "lugar", "descripcion", "procedencia",
-          "formato", "dimensiones", "derechos", "ubicacion", "temas", "imagenes"]
-# Campos opcionales: van en la ficha y en las descargas, pero no cuentan como pendientes.
-EXTRA = ["enlace"]
-NOMBRES = {"titulo": "Título", "fecha": "Fecha", "tipo": "Tipo", "autor": "Autor", "lugar": "Lugar",
-           "descripcion": "Descripción", "procedencia": "Procedencia", "formato": "Formato",
-           "dimensiones": "Dimensiones", "derechos": "Derechos", "ubicacion": "Ubicación física",
-           "temas": "Temas", "imagenes": "Imágenes", "enlace": "Dónde verla"}
-EN_FICHA = ["fecha", "tipo", "autor", "lugar", "procedencia", "formato", "dimensiones",
-            "derechos", "ubicacion", "temas"]
+# Orden de los campos en cada ficha.
+TEXTOS = ["titulo", "tipo", "fecha", "origen", "derechos", "autor", "papel", "obra", "lugar",
+          "fuente", "enlace", "descripcion", "ubicacion", "formato", "dimensiones"]
+CAMPOS = TEXTOS + ["temas", "imagenes"]
+EXTRA = []
+NOMBRES = {"titulo": "Título", "tipo": "Tipo", "fecha": "Fecha", "origen": "Origen", "derechos": "Derechos",
+           "autor": "Autor", "papel": "Papel del autor", "obra": "Obra", "lugar": "Lugar", "fuente": "Fuente",
+           "enlace": "Enlace de la fuente", "descripcion": "Descripción", "ubicacion": "Ubicación física",
+           "formato": "Formato", "dimensiones": "Dimensiones", "temas": "Temas", "imagenes": "Imágenes"}
+# Opciones fijas del campo Origen. Solo la primera (un original en papel) lleva ubicación, formato y dimensiones.
+ORIGENES = ["Digitalización de un original mío", "Creado por mí", "Editado por mí a partir de otra pieza",
+            "Copia digital de fuente conocida", "Copia digital de fuente desconocida"]
+# Cómo se lee el origen en el sitio público (la lista de arriba está escrita desde Héctor).
+ORIGEN_VISIBLE = {"Digitalización de un original mío": "Digitalización de un original del archivo",
+                  "Creado por mí": "Creado por Héctor Ayarza",
+                  "Editado por mí a partir de otra pieza": "Editado por Héctor Ayarza a partir de otra pieza",
+                  "Copia digital de fuente conocida": "Copia digital de fuente conocida",
+                  "Copia digital de fuente desconocida": "Copia digital de fuente desconocida"}
+PAPELES = ["Arquitecto", "Fotógrafo", "Dibujante", "Autor del texto", "Editor"]
+SIEMPRE = ["fecha", "origen", "derechos"]
+FISICOS = ["ubicacion", "formato", "dimensiones"]
 # Opciones fijas del campo Derechos. Solo las de PUBLICABLES dejan ver la imagen en el sitio.
 DERECHOS = ["Obra propia", "Dominio público", "Con permiso", "Licencia de la fuente", "Derechos sin aclarar, solo ficha"]
 PUBLICABLES = DERECHOS[:4]
@@ -76,7 +87,10 @@ def leer(ruta):
     for k in ("temas", "imagenes"):
         v = ficha.get(k) or []
         ficha[k] = [v] if isinstance(v, str) else [str(x) for x in v]
-    for k in CAMPOS[:11] + EXTRA:
+    # Fichas antiguas: «Procedencia» pasa a «Fuente».
+    if ficha.get("procedencia") and not ficha.get("fuente"):
+        ficha["fuente"] = ficha["procedencia"]
+    for k in TEXTOS:
         ficha[k] = str(ficha.get(k) or "").strip()
     ficha["id"] = ruta.stem
     ficha["notas"] = m.group(2).strip()
@@ -154,21 +168,181 @@ def cita(f):
     return f'{f["autor"] or "Autor sin identificar"}. ({f["fecha"] or "s. f."}). {f["titulo"]}. [{f["tipo"]}]. Modernistmo, {f["id"]}.'
 
 
+def fisico(f):
+    return f["origen"] == ORIGENES[0]
+
+
+def aplica(f, k):
+    """Campos que cuentan como pendientes: los de siempre, y los físicos solo para originales en papel."""
+    return k in SIEMPRE or (k in FISICOS and fisico(f))
+
+
 def falta(f, k):
-    return not f[k]
+    return aplica(f, k) and not f[k]
+
+
+def datos_ficha(f):
+    """Lo que se muestra en la ficha. Lo que no se sabe no aparece."""
+    filas = [("Fecha", e(f["fecha"] or "Sin fecha")), ("Tipo", e(f["tipo"]))]
+    if f["origen"]:
+        filas.append(("Origen", e(ORIGEN_VISIBLE.get(f["origen"], f["origen"]))))
+    autor = e(f["autor"]) + (f' <span class="papel">({e(f["papel"].lower())})</span>' if f["papel"] and f["autor"] else "")
+    filas.append(("Autor", autor if f["autor"] else "Sin identificar"))
+    for k in ("obra", "lugar"):
+        if f[k]:
+            filas.append((NOMBRES[k], e(f[k])))
+    enlace = f["enlace"] if f["enlace"].startswith("https://") else ""
+    if f["fuente"] or enlace:
+        v = e(f["fuente"])
+        if enlace:
+            v += (" · " if v else "") + f'<a href="{e(enlace)}">Ver en {e(host(enlace))}</a>'
+        filas.append(("Fuente", v))
+    if f["derechos"]:
+        filas.append(("Derechos", e(f["derechos"])))
+    if f["temas"]:
+        filas.append(("Temas", e(", ".join(f["temas"]))))
+    if fisico(f):
+        for k in FISICOS:
+            if f[k]:
+                filas.append((NOMBRES[k], e(f[k])))
+    return "".join(f"<dt>{a}</dt><dd>{b}</dd>" for a, b in filas)
+
+
+# Biblioteca: cada libro es libros/ISBN.md. Si faltan datos, se completan desde Open Library por el ISBN.
+LIBRO_CAMPOS = ["isbn", "titulo", "autor", "anio", "editorial", "portada"]
+# Código del formulario de Formspree que envía las solicitudes de acceso al correo de Héctor.
+# Vacío: el formulario se ve, pero no envía nada.
+FORMULARIO = ""
+
+
+def leer_libro(ruta):
+    texto = ruta.read_text(encoding="utf-8").replace("\r\n", "\n")
+    m = re.match(r"---\n(.*?)\n---\n?(.*)", texto, re.S)
+    libro = {k: "" for k in LIBRO_CAMPOS}
+    if m:
+        for linea in m.group(1).split("\n"):
+            if ":" in linea:
+                k, v = linea.split(":", 1)
+                libro[k.strip()] = str(valor(v) or "").strip()
+    # Un libro puede traer varios ISBN, separados por punto y coma. El primero manda para la portada.
+    libro["isbns"] = [re.sub(r"[^0-9Xx]", "", x).upper() for x in re.split(r"[;,]", libro["isbn"] or ruta.stem) if x.strip()]
+    libro["isbn"] = libro["isbns"][0] if libro["isbns"] else ""
+    libro["notas"] = m.group(2).strip() if m else ""
+    libro["id"] = ruta.stem
+    return libro
+
+
+def completar_libro(ruta, libro):
+    """Pide a Open Library lo que falte. Sin conexión, deja el libro como está."""
+    if not libro["isbn"] or all(libro[k] for k in ("titulo", "autor", "anio", "editorial")):
+        return libro
+    try:
+        import urllib.request
+        url = f"https://openlibrary.org/api/books?bibkeys=ISBN:{libro['isbn']}&format=json&jscmd=data"
+        with urllib.request.urlopen(url, timeout=8) as r:
+            d = json.load(r).get(f"ISBN:{libro['isbn']}") or {}
+    except Exception:
+        return libro
+    if not d:
+        return libro
+    nuevo = {"titulo": d.get("title", ""), "autor": "; ".join(a.get("name", "") for a in d.get("authors", [])),
+             "editorial": "; ".join(x.get("name", "") for x in d.get("publishers", [])),
+             "anio": (re.search(r"\d{4}", d.get("publish_date", "")) or [""])[0]}
+    for k, v in nuevo.items():
+        if not libro[k] and v:
+            libro[k] = v
+    q = lambda v: " " + json.dumps(v, ensure_ascii=False) if v else ""
+    guardar = dict(libro, isbn="; ".join(libro["isbns"]))
+    texto = "---\n" + "\n".join(f"{k}:{q(guardar[k])}" for k in LIBRO_CAMPOS) + "\n---\n" + (("\n" + libro["notas"] + "\n") if libro["notas"] else "")
+    ruta.write_text(texto, encoding="utf-8")
+    return libro
+
+
+def portada_url(libro):
+    if libro["portada"]:
+        return imagen_url(libro["portada"])
+    if libro["isbn"]:
+        return f"https://covers.openlibrary.org/b/isbn/{libro['isbn']}-M.jpg?default=false"
+    return ""
+
+
+def vista_biblioteca(libros, privado=False):
+    dib = DIBUJOS["Libro"]
+    tarjetas = ""
+    for b in libros:
+        u = portada_url(b)
+        fig = (f'<div class="fig portada"><img src="{e(u)}" alt="" loading="lazy" data-sin="1"></div>' if u else
+               f'<div class="fig portada"><svg viewBox="0 0 200 150" aria-hidden="true">{dib}</svg></div>')
+        pie = " · ".join(x for x in (b["anio"], b["editorial"]) if x)
+        tarjetas += (f'<li data-libro-id="{e(b["id"])}">{fig}<strong>{e(b["titulo"] or "Título por completar")}</strong>'
+                     f'<span>{e(b["autor"] or "Autor sin identificar")}</span>'
+                     + (f'<span>{e(pie)}</span>' if pie else "")
+                     + (f'<small>ISBN {e(" · ".join(b["isbns"]))}</small>' if b["isbns"] else "")
+                     + (f'<button type="button" class="pedir" data-libro="{e(b["titulo"] or b["isbn"])}">Solicitar acceso</button>' if FORMULARIO or privado else "")
+                     + (f'<b class="por-subir" hidden>Cambios guardados, por subir</b><button type="button" class="editar-libro" data-editar-libro="{e(b["id"])}">Editar</button>' if privado else "")
+                     + '</li>')
+    lista = f'<ul class="libros">{tarjetas}</ul>' if libros or privado else '<p class="vacio">Todavía no hay libros catalogados.</p>'
+    if privado:
+        jsn = lambda x: json.dumps(x, ensure_ascii=False).replace("<", "\\u003c")
+        datos = [{k: b[k] for k in ["id", "isbn", "titulo", "autor", "anio", "editorial", "portada", "notas"]} | {"isbn": "; ".join(b["isbns"]), "portada_url": portada_url(b)} for b in libros]
+        lista = (LIBRO_EDITOR + lista + f'<script type="application/json" id="datos-libros">{jsn(datos)}</script>')
+    opciones = "".join(f'<option>{e(b["titulo"] or b["isbn"])}</option>' for b in libros)
+    activo = bool(FORMULARIO)
+    accion = f'https://formspree.io/f/{e(FORMULARIO)}' if activo else ""
+    aviso = "" if activo else '<p class="nota-form">El formulario aún no está activo.</p>'
+    destino = f' action="{accion}"' if activo else ""
+    formulario = (
+        f'<section id="solicitar" class="solicitud" aria-labelledby="sol-t"><h2 id="sol-t">Solicitar acceso a un libro</h2>'
+        f'<p>Los libros se consultan con cita previa. Escribe para qué lo necesitas y Héctor Ayarza te responderá por correo.</p>'
+        f'<form method="POST"{destino}>'
+        f'<input type="hidden" name="_subject" value="Solicitud de acceso a un libro de Modernistmo">'
+        f'<div class="trampa" aria-hidden="true"><label for="sol-web">No llenar</label><input id="sol-web" name="_gotcha" tabindex="-1" autocomplete="off"></div>'
+        f'<div><label for="sol-libro">Libro</label><select id="sol-libro" name="libro" required><option value="">Elige un libro</option>{opciones}</select></div>'
+        f'<div class="dos"><div><label for="sol-nombre">Nombre</label><input id="sol-nombre" name="nombre" autocomplete="name" required></div>'
+        f'<div><label for="sol-correo">Correo</label><input id="sol-correo" name="email" type="email" autocomplete="email" required></div></div>'
+        f'<div><label for="sol-inst">Institución <small>(opcional)</small></label><input id="sol-inst" name="institucion" autocomplete="organization"></div>'
+        f'<div><label for="sol-motivo">Para qué lo necesitas</label><textarea id="sol-motivo" name="mensaje" rows="4" required></textarea></div>'
+        f'<p><button type="submit" class="enviar"{"" if activo else " disabled"}>Enviar solicitud</button></p>{aviso}'
+        f'<p><small>Tus datos solo se usan para responder a esta solicitud.</small></p></form></section>')
+    if not activo and not privado:
+        formulario = '<p class="nota-form">Pronto podrás pedir acceso a estos libros desde esta página.</p>'
+    elif not activo:
+        formulario = formulario.replace('<section id="solicitar"', '<p class="nota-form">Vista previa: en el sitio público este formulario y los botones «Solicitar acceso» no aparecen hasta que configures Formspree.</p><section id="solicitar"')
+    return (f'<main id="v-biblioteca" data-t="Biblioteca" hidden><div class="biblioteca"><h1>Biblioteca</h1>'
+            f'<p class="intro">Libros de arquitectura de la biblioteca de Héctor Ayarza. No se prestan en línea: se consultan con cita previa.</p>'
+            f'{lista}{formulario}</div></main>\n')
+
+
+# Editor de libros (solo en la página de Claude).
+LIBRO_EDITOR = ('<p class="lib-barra"><button type="button" id="lib-nuevo" class="primario-nf">Nuevo libro</button><span id="lib-resumen" role="status"></span></p>'
+    '<section id="lib-editor" class="editor" hidden aria-labelledby="lib-titulo"><h2 id="lib-titulo" tabindex="-1">Nuevo libro</h2>'
+    '<div class="lib-cuerpo"><div class="lib-portada"><div id="lib-vista" class="fig portada"></div>'
+    '<div id="lib-portada-campo" hidden><label for="lib-archivo">Portada</label><input id="lib-archivo" type="file" accept="image/*"><small>Una foto o imagen de la portada. Se reduce a 1600 px.</small>'
+    '<button type="button" id="lib-quitar" hidden>Quitar portada</button></div></div>'
+    '<div class="ed-campos"><div><label for="lib-isbn">ISBN</label><input id="lib-isbn" type="text" inputmode="numeric"><small>Si trae varios, sepáralos con punto y coma</small></div>'
+    '<div><label for="lib-anio">Año</label><input id="lib-anio" type="text" inputmode="numeric"></div>'
+    '<div class="ancho"><label for="lib-tit">Título</label><input id="lib-tit" type="text"></div>'
+    '<div><label for="lib-autor">Autor</label><input id="lib-autor" type="text"></div><div><label for="lib-editorial">Editorial</label><input id="lib-editorial" type="text"></div>'
+    '<div class="ancho"><label for="lib-notas">Notas</label><textarea id="lib-notas" rows="4"></textarea><small>Edición, tirada, formato, contenido</small></div></div></div>'
+    '<p class="ed-botones"><button type="button" id="lib-guardar" class="primario">Guardar libro</button><button type="button" id="lib-enviar" class="primario" hidden>Enviar a Claude</button><button type="button" id="lib-cerrar">Cerrar</button></p>'
+    '<p id="lib-msg" role="status"></p></section>')
 
 
 # Dirección del sitio público, para las descargas desde la página de Claude.
 PUBLICO = "https://ayarzah.github.io/modernistmo/"
 # Vistas que solo van en la página de Claude (privada).
-NUEVA = '<main id="v-nueva" data-t="Nueva ficha" hidden><div class="nueva"><form id="nueva-f" data-repo="{REPO}"><h1>Nueva ficha</h1><p>Solo el título y el tipo son obligatorios. Lo demás puede quedar pendiente.</p>\n<div class="dos"><div><label for="f-id">Número</label><input id="f-id" type="text" inputmode="numeric" value="{siguiente}"></div>\n<div><label for="f-tipo">Tipo</label><select id="f-tipo">{opciones}</select></div></div>\n<div><label for="f-titulo">Título</label><input id="f-titulo" type="text"></div><div class="dos"><div><label for="f-fecha">Fecha</label><input id="f-fecha" type="text"><small>1954, ca. 1950 o 1953-1959</small></div><div><label for="f-autor">Autor</label><input id="f-autor" type="text"></div></div>\n<div><label for="f-lugar">Lugar</label><input id="f-lugar" type="text"></div><div><label for="f-descripcion">Descripción</label><textarea id="f-descripcion" rows="3"></textarea><small>Qué es y qué muestra. Si el reverso está en blanco, anótalo.</small></div>\n<div><label for="f-procedencia">Procedencia</label><input id="f-procedencia" type="text"><small>De quién o de qué archivo viene</small></div>\n<div class="dos"><div><label for="f-formato">Formato</label><input id="f-formato" type="text"><small>Papel vegetal, copia heliográfica, negativo</small></div><div><label for="f-dimensiones">Dimensiones</label><input id="f-dimensiones" type="text"><small>Alto × ancho, en cm</small></div></div>\n<div class="dos"><div><label for="f-derechos">Derechos</label><select id="f-derechos"><option value="">Pendiente</option>{opciones_derechos}</select><small>Mira la página <a href="#derechos">Derechos</a> si dudas</small></div>\n<div><label for="f-derechos-detalle">Detalle de derechos</label><input id="f-derechos-detalle" type="text"><small>Quién dio el permiso o qué licencia trae, p. ej. CC BY-SA 4.0</small></div></div>\n<div><label for="f-enlace">Dónde verla</label><input id="f-enlace" type="url" inputmode="url"><small>Dirección https de la institución o página que guarda la pieza</small></div>\n<div class="dos"><div><label for="f-ubicacion">Ubicación física</label><input id="f-ubicacion" type="text"><small>Caja 2, carpeta 5</small></div><div><label for="f-temas">Temas</label><input id="f-temas" type="text"><small>Separados por comas</small></div></div>\n<div id="nf-fotos-campo" hidden><label for="nf-fotos">Fotos desde tu dispositivo</label><input id="nf-fotos" type="file" accept="image/*" multiple><small>Elige una o varias. Se reducen a 1600 px por lado.</small><ul id="nf-lista" class="ed-fotos"></ul></div><div><label for="f-imagenes">Imágenes en otros sitios</label><input id="f-imagenes" type="text"><small>Separadas por comas. commons:Nombre.jpg, ia:identificador o una dirección https</small></div><div><label for="f-notas">Notas</label><textarea id="f-notas" rows="3"></textarea><small>Dudas, atribuciones, fuentes</small></div></form>\n<section class="salida"><h2 id="nombre">items/{siguiente}.md</h2><pre id="md" tabindex="0"></pre><p><button type="button" id="nf-guardar" class="primario-nf" hidden>Guardar ficha</button><button type="button" id="nf-enviar" class="primario-nf" hidden>Enviar a Claude</button><button type="button" id="copiar">Copiar ficha</button><a id="github" hidden>Crear en GitHub</a></p><p id="nf-msg" role="status"></p><p id="msg" role="status">Escribe un título para empezar.</p></section></div></main>\n'
-PEND = '<main id="v-pendientes" data-t="Pendientes" hidden><div class="texto"><h1>Pendientes</h1><p>Cuántas fichas tienen cada dato.</p><ul class="barras">{barras}</ul><h2>Fichas</h2><p>Pulsa «Editar» para completar o corregir una ficha y añadir o quitar fotos.</p><p id="ed-resumen" role="status"></p><section id="editor" class="editor" hidden aria-labelledby="ed-titulo"><h2 id="ed-titulo" tabindex="-1">Editar</h2>\n<div id="ed-campos" class="ed-campos"></div>\n<h3>Fotos</h3><ul id="ed-fotos" class="ed-fotos"></ul>\n<div id="ed-fotos-campo" hidden><label for="ed-fotos-nuevas">Añadir fotos</label><input id="ed-fotos-nuevas" type="file" accept="image/*" multiple><small>Se reducen a 1600 px por lado antes de guardarse.</small></div>\n<p class="ed-botones"><button type="button" id="ed-guardar" class="primario">Guardar cambios</button><button type="button" id="ed-enviar" class="primario" hidden>Enviar a Claude</button><button type="button" id="ed-cerrar">Cerrar</button></p>\n<p id="ed-msg" role="status"></p></section><ul class="faltan">{faltan}</ul></div></main>\n'
+NUEVA = '<main id="v-nueva" data-t="Nueva ficha" hidden><div class="nueva"><form id="nueva-f" data-repo="{REPO}"><h1>Nueva ficha</h1><p>Solo el título y el tipo son obligatorios. Lo que no sepas, déjalo vacío: no aparecerá en la ficha.</p>\n<h2 class="grupo">Siempre</h2><div class="dos"><div><label for="f-id">Número</label><input id="f-id" type="text" inputmode="numeric" value="{siguiente}"></div>\n<div><label for="f-tipo">Tipo</label><select id="f-tipo">{opciones}</select></div></div>\n<div><label for="f-titulo">Título</label><input id="f-titulo" type="text"></div><div class="dos"><div><label for="f-fecha">Fecha</label><input id="f-fecha" type="text"><small>1954, ca. 1950 o década de 1950</small></div><div><label for="f-origen">Origen</label><select id="f-origen"><option value="">Sin clasificar</option>{opciones_origen}</select></div></div>\n<div class="dos"><div><label for="f-derechos">Derechos</label><select id="f-derechos"><option value="">Sin aclarar</option>{opciones_derechos}</select><small>Mira la página <a href="#derechos">Derechos</a> si dudas</small></div>\n<div><label for="f-derechos-detalle">Detalle de derechos</label><input id="f-derechos-detalle" type="text"><small>Quién dio el permiso o qué licencia trae, p. ej. CC BY-SA 4.0</small></div></div>\n<h2 class="grupo">Cuando se sepa</h2><div class="dos"><div><label for="f-autor">Autor</label><input id="f-autor" type="text"><small>Vacío se muestra como «sin identificar»</small></div><div><label for="f-papel">Papel del autor</label><input id="f-papel" type="text" list="papeles"><datalist id="papeles">{opciones_papel}</datalist><small>Arquitecto, fotógrafo, dibujante</small></div></div>\n<div class="dos"><div><label for="f-obra">Obra</label><input id="f-obra" type="text"><small>El edificio o proyecto</small></div><div><label for="f-lugar">Lugar</label><input id="f-lugar" type="text"><small>La ciudad</small></div></div>\n<div class="dos"><div><label for="f-fuente">Fuente</label><input id="f-fuente" type="text"><small>De dónde la obtuviste</small></div><div><label for="f-enlace">Enlace de la fuente</label><input id="f-enlace" type="url" inputmode="url"><small>Dirección https, si la hay</small></div></div>\n<div><label for="f-descripcion">Descripción</label><textarea id="f-descripcion" rows="2"></textarea><small>Una o dos líneas: qué es y qué muestra</small></div><div><label for="f-temas">Temas</label><input id="f-temas" type="text"><small>Separados por comas</small></div>\n<div id="f-fisico" hidden><h2 class="grupo">Original en papel</h2><div><label for="f-ubicacion">Ubicación física</label><input id="f-ubicacion" type="text"><small>Caja 2, carpeta 5</small></div><div class="dos"><div><label for="f-formato">Formato</label><input id="f-formato" type="text"><small>Papel vegetal, copia heliográfica, negativo</small></div><div><label for="f-dimensiones">Dimensiones</label><input id="f-dimensiones" type="text"><small>Alto × ancho, en cm</small></div></div></div>\n<h2 class="grupo">Imágenes y notas</h2><div id="nf-fotos-campo" hidden><label for="nf-fotos">Fotos desde tu dispositivo</label><input id="nf-fotos" type="file" accept="image/*" multiple><small>Elige una o varias. Se reducen a 1600 px por lado.</small><ul id="nf-lista" class="ed-fotos"></ul></div><div><label for="f-imagenes">Imágenes en otros sitios</label><input id="f-imagenes" type="text"><small>Separadas por comas. commons:Nombre.jpg, ia:identificador o una dirección https</small></div><div><label for="f-notas">Notas</label><textarea id="f-notas" rows="3"></textarea><small>Dudas, atribuciones</small></div></form>\n<section class="salida"><h2 id="nombre">items/{siguiente}.md</h2><pre id="md" tabindex="0"></pre><p><button type="button" id="nf-guardar" class="primario-nf" hidden>Guardar ficha</button><button type="button" id="nf-enviar" class="primario-nf" hidden>Enviar a Claude</button><button type="button" id="copiar">Copiar ficha</button><a id="github" hidden>Crear en GitHub</a></p><p id="nf-msg" role="status"></p><p id="msg" role="status">Escribe un título para empezar.</p></section></div></main>\n'
+PEND = '<main id="v-pendientes" data-t="Pendientes" hidden><div class="texto"><h1>Pendientes</h1><p>Cuántas fichas tienen los datos de siempre. Ubicación, formato y dimensiones solo cuentan en originales en papel.</p><ul class="barras">{barras}</ul><h2>Fichas</h2><p>Pulsa «Editar» para completar o corregir una ficha y añadir o quitar fotos.</p><p id="ed-resumen" role="status"></p><section id="editor" class="editor" hidden aria-labelledby="ed-titulo"><h2 id="ed-titulo" tabindex="-1">Editar</h2>\n<div id="ed-campos" class="ed-campos"></div>\n<h3>Fotos</h3><ul id="ed-fotos" class="ed-fotos"></ul>\n<div id="ed-fotos-campo" hidden><label for="ed-fotos-nuevas">Añadir fotos</label><input id="ed-fotos-nuevas" type="file" accept="image/*" multiple><small>Se reducen a 1600 px por lado antes de guardarse.</small></div>\n<p class="ed-botones"><button type="button" id="ed-guardar" class="primario">Guardar cambios</button><button type="button" id="ed-enviar" class="primario" hidden>Enviar a Claude</button><button type="button" id="ed-cerrar">Cerrar</button></p>\n<p id="ed-msg" role="status"></p></section><ul class="faltan">{faltan}</ul></div></main>\n'
 EXTRA_PRIVADO = '<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener(\'DOMContentLoaded\',r)).then(()=>document.querySelectorAll(\'input,textarea,select\').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test([\'\',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,\'\'].join().replace(/[A-Z]+/g,c=>\' \'+c)))was[e.id]=v(e)}));let n=0;for(const x of[\'keydown\',\'pointerdown\'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener(\'input\',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of[\'input\',\'change\'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>\n'
 
 
 def construir():
     rutas = sorted((RAIZ / "items").glob("*.md"))
     fichas = [leer(r) for r in rutas]
+    libros = [completar_libro(r, leer_libro(r)) for r in sorted((RAIZ / "libros").glob("*.md"))]
+    libros.sort(key=lambda b: (b["autor"].lower(), b["titulo"].lower()))
+    biblioteca = vista_biblioteca(libros)
+    biblioteca_privada = vista_biblioteca(libros, True)
     n = len(fichas)
     siguiente = str(max([int(f["id"]) for f in fichas if f["id"].isdigit()] or [0]) + 1).zfill(4)
 
@@ -197,7 +371,7 @@ def construir():
     # Tarjetas del catálogo
     tarjetas = []
     for f in fichas:
-        buscable = " ".join([f["id"], f["titulo"], f["autor"], f["lugar"], f["descripcion"], " ".join(f["temas"])]).lower()
+        buscable = " ".join([f["id"], f["titulo"], f["autor"], f["obra"], f["lugar"], f["fuente"], f["descripcion"], " ".join(f["temas"])]).lower()
         tarjetas.append(
             f'<li data-tipo="{e(f["tipo"])}" data-decada="{anio(f) // 10 * 10 if anio(f) else "sf"}" data-t="{e(buscable)}">'
             f'<a href="#pieza-{e(f["id"])}">{figura(f)}<strong>{e(f["titulo"])}</strong>'
@@ -206,12 +380,7 @@ def construir():
     # Fichas
     vistas = []
     for i, f in enumerate(fichas):
-        datos = ""
-        for k in EN_FICHA:
-            v = ", ".join(f[k]) if k == "temas" else f[k]
-            datos += f"<dt>{NOMBRES[k]}</dt>" + (f"<dd>{e(v)}</dd>" if v else "<dd class=falta>Pendiente</dd>")
-        if f["enlace"].startswith("https://"):
-            datos += f'<dt>{NOMBRES["enlace"]}</dt><dd><a href="{e(f["enlace"])}">Ver la pieza en {e(host(f["enlace"]))}</a></dd>'
+        datos = datos_ficha(f)
         notas = ""
         if f["notas"]:
             notas = "<h2>Notas</h2>" + "".join(f"<p>{e(p.strip())}</p>" for p in re.split(r"\n\s*\n", f["notas"]) if p.strip())
@@ -229,10 +398,13 @@ def construir():
 
     # Pendientes
     barras = ""
-    for k in CAMPOS:
-        c = sum(not falta(f, k) for f in fichas)
-        pct = round(100 * c / n) if n else 0
-        barras += f'<li><span>{NOMBRES[k]}</span><i><b style="width:{pct}%"></b></i><span>{c} de {n}</span></li>'
+    for k in SIEMPRE + FISICOS:
+        total = sum(aplica(f, k) for f in fichas)
+        if not total:
+            continue
+        c = sum(aplica(f, k) and bool(f[k]) for f in fichas)
+        pct = round(100 * c / total)
+        barras += f'<li><span>{NOMBRES[k]}</span><i><b style="width:{pct}%"></b></i><span>{c} de {total}</span></li>'
     faltan = ""
     for f in fichas:
         lista = [NOMBRES[k] for k in CAMPOS if falta(f, k)]
@@ -249,20 +421,24 @@ def construir():
     opciones = "".join(f"<option>{t}</option>" for t, _ in TIPOS)
     jsn = lambda x: json.dumps(x, ensure_ascii=False).replace("<", "\\u003c")
     datos_editor = (f'<script type="application/json" id="datos-fichas">{jsn([{k: f[k] for k in ["id"] + CAMPOS + EXTRA + ["notas"]} for f in fichas])}</script>'
-                    f'<script type="application/json" id="datos-derechos">{jsn(DERECHOS)}</script>')
+                    f'<script type="application/json" id="datos-derechos">{jsn(DERECHOS)}</script>'
+                    f'<script type="application/json" id="datos-origenes">{jsn(ORIGENES)}</script>'
+                    f'<script type="application/json" id="datos-papeles">{jsn(PAPELES)}</script>')
     ruta_editor = RAIZ / "scripts" / "editor.js"  # solo existe en la copia local de la página de Claude
     editor_js = ruta_editor.read_text(encoding="utf-8") if ruta_editor.exists() else ""
     opciones_derechos = "".join(f"<option>{e(d)}</option>" for d in DERECHOS)
+    opciones_origen = "".join(f"<option>{e(d)}</option>" for d in ORIGENES)
+    opciones_papel = "".join(f'<option value="{e(d)}">' for d in PAPELES)
     estilo = (RAIZ / "scripts" / "estilo.css").read_text(encoding="utf-8")
     guion = (RAIZ / "scripts" / "sitio.js").read_text(encoding="utf-8")
 
     def armar(privado):
-        menu = ('<a href="#inicio" aria-current=page>Catálogo</a>'
+        menu = ('<a href="#inicio" aria-current=page>Catálogo</a><a href="#biblioteca">Biblioteca</a>'
                 + ('<a href="#nueva">Nueva ficha</a><a href="#pendientes">Pendientes</a>' if privado else '')
                 + '<a href="#etiquetas">Etiquetas</a><a href="#derechos">Derechos</a><a href="#acerca">Acerca</a>')
         base = PUBLICO if privado else ""
         aviso_pend = " Los datos que faltan aparecen como pendientes." if privado else ""
-        vista_nueva = NUEVA.format(e=e, REPO=REPO, siguiente=siguiente, opciones=opciones, opciones_derechos=opciones_derechos) if privado else ""
+        vista_nueva = NUEVA.format(e=e, REPO=REPO, siguiente=siguiente, opciones=opciones, opciones_derechos=opciones_derechos, opciones_origen=opciones_origen, opciones_papel=opciones_papel) if privado else ""
         vista_pend = PEND.format(barras=barras, faltan=faltan) if privado else ""
         extra = (EXTRA_PRIVADO + datos_editor + "<script>" + editor_js + "</script>") if privado else ""
         meta_busqueda = '<meta name="claude:search" content="Catálogo en línea de un archivo de arquitectura panameña. Se busca y filtra por tipo y por década, se abre la ficha de cada pieza y se redactan fichas nuevas. Página blanca y sobria; acervo, small archive.">' if privado else ""
@@ -278,7 +454,7 @@ def construir():
 <ul class="piezas">{''.join(tarjetas)}</ul><p id="nada" hidden>Ninguna pieza coincide. Prueba con otra palabra o quita un filtro.</p>
 <p class="aviso">{n} {"pieza catalogada" if n == 1 else "piezas catalogadas"}. {aviso_pend} Descarga el catálogo en <a href="{base}catalogo.csv">CSV</a> o <a href="{base}catalogo.json">JSON</a>.</p></section></main>
 {''.join(vistas)}
-{vista_nueva}{vista_pend}<main id="v-derechos" data-t="Derechos" hidden><div class="texto"><h1>Derechos</h1>
+{biblioteca_privada if privado else biblioteca}{vista_nueva}{vista_pend}<main id="v-derechos" data-t="Derechos" hidden><div class="texto"><h1>Derechos</h1>
 <p>Tener el original o una copia de una pieza no da derecho a publicarla. Eso depende de quién la hizo y de cuándo murió. Esta página es una guía práctica, no asesoría legal.</p>
 <h2>Las opciones de cada ficha</h2><dl>
 <dt>Obra propia</dt><dd>La hizo Héctor Ayarza, autor del archivo. Se publica bajo licencia <a href="https://creativecommons.org/licenses/by-nc/4.0/deed.es">CC BY-NC 4.0</a>: cualquiera puede usarla citando al autor y sin fines comerciales.</dd>
@@ -310,7 +486,9 @@ def construir():
             w.writerow({k: "; ".join(f[k]) if isinstance(f[k], list) else f[k] for k in columnas})
     (RAIZ / "catalogo.json").write_text(
         json.dumps([{k: f[k] for k in columnas} for f in fichas], ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(f"Listo: {n} fichas. Siguiente número: {siguiente}.")
+    (RAIZ / "biblioteca.json").write_text(
+        json.dumps([dict({k: b[k] for k in LIBRO_CAMPOS + ["notas"]}, isbn=b["isbns"]) for b in libros], ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(f"Listo: {n} fichas y {len(libros)} libros. Siguiente número: {siguiente}.")
 
 
 if __name__ == "__main__":

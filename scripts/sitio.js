@@ -26,9 +26,12 @@ if ($('buscar')) {
 if ($('nueva-f')) {
   const v = k => $('f-' + k).value.trim(), q = s => s ? ' ' + JSON.stringify(s.replace(/\s*\n\s*/g, ' ')) : '';
   const lista = k => ' [' + v(k).split(',').map(s => s.trim()).filter(Boolean).map(s => JSON.stringify(s)).join(', ') + ']';
+  // Ubicación, formato y dimensiones solo para originales en papel (la primera opción de Origen).
+  const FIS = ['ubicacion', 'formato', 'dimensiones'], fisico = () => $('f-origen').selectedIndex === 1;
   const armar = () => {
+    $('f-fisico').hidden = !fisico();
     const id = (v('id').replace(/\D/g, '') || '0').padStart(4, '0');
-    const t = '---\n' + ['titulo', 'fecha', 'tipo', 'autor', 'lugar', 'descripcion', 'procedencia', 'formato', 'dimensiones', 'derechos', 'ubicacion', 'enlace'].map(k => k + ':' + q(k === 'derechos' ? [v('derechos'), v('derechos-detalle')].filter(Boolean).join(': ') : v(k))).join('\n')
+    const t = '---\n' + ['titulo', 'tipo', 'fecha', 'origen', 'derechos', 'autor', 'papel', 'obra', 'lugar', 'fuente', 'enlace', 'descripcion', 'ubicacion', 'formato', 'dimensiones'].map(k => k + ':' + q(k === 'derechos' ? [v('derechos'), v('derechos-detalle')].filter(Boolean).join(': ') : FIS.includes(k) && !fisico() ? '' : v(k))).join('\n')
       + '\ntemas:' + lista('temas') + '\nimagenes:' + lista('imagenes') + '\n---\n' + (v('notas') ? '\n' + v('notas') + '\n' : '');
     $('nombre').textContent = 'items/' + id + '.md'; $('md').textContent = t;
     const falta = !v('titulo'), repo = $('nueva-f').dataset.repo;
@@ -45,6 +48,11 @@ if ($('nueva-f')) {
     else if ($('f-derechos').value !== 'Obra propia' && d.value.trim() === LIC) d.value = '';
     armar();
   });
+  // Lo creado por mí lleva por defecto Obra propia con la licencia del archivo.
+  $('f-origen').addEventListener('change', () => {
+    if ($('f-origen').value === 'Creado por mí' && !$('f-derechos').value) { $('f-derechos').value = 'Obra propia'; if (!$('f-derechos-detalle').value.trim()) $('f-derechos-detalle').value = LIC; }
+    armar();
+  });
   $('nueva-f').addEventListener('input', armar);
   $('nueva-f').addEventListener('submit', ev => ev.preventDefault());
   $('copiar').addEventListener('click', async () => {
@@ -53,6 +61,14 @@ if ($('nueva-f')) {
   });
   armar();
 }
+// Biblioteca: «Solicitar acceso» elige el libro en el formulario; una portada que no carga se cambia por el dibujo.
+all('.pedir').forEach(b => b.addEventListener('click', () => {
+  $('sol-libro').value = b.dataset.libro; $('solicitar').scrollIntoView({behavior: 'smooth', block: 'start'}); $('sol-nombre').focus({preventScroll: true});
+}));
+all('.portada img').forEach(img => {
+  const cambiar = () => { img.closest('.portada').innerHTML = '<svg viewBox="0 0 200 150" aria-hidden="true"><path class="h" d="M60 16h80v118H60z"/><path class="p" d="M60 16h12v118H60z"/><path d="M84 42h44M84 52h30"/></svg>'; };
+  img.addEventListener('error', cambiar); if (img.complete && !img.naturalWidth) cambiar();
+});
 // Vistas: cada sección se abre por su dirección (#pieza-0001, #nueva, …).
 const vistas = all('main');
 const ir = () => { const k = location.hash.slice(1) || 'inicio', m = $('v-' + k) || vistas[0]; vistas.forEach(x => x.hidden = x !== m); document.title = m.dataset.t === 'Modernistmo' ? 'Modernistmo' : m.dataset.t + ' · Modernistmo'; all('header a').forEach(a => a.hash === '#' + m.id.slice(2) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')); scrollTo(0, 0); };
