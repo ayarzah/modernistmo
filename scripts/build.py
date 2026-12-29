@@ -9,6 +9,7 @@ Lee cada items/NNNN.md y escribe, en la raíz del repositorio:
 Uso: python3 scripts/build.py
 No necesita nada instalado aparte de Python 3.
 """
+from datetime import date
 import csv
 import html
 import json
@@ -388,14 +389,24 @@ def construir():
     conocidas = [d for d in decadas if d]
     botones_dec = []
     if conocidas:
-        for d in range(min(conocidas), max(conocidas) + 1, 10):
+        filas = {}
+        # La barra llega hasta la década actual, aunque todavía no tenga piezas.
+        hasta = max(max(conocidas), date.today().year // 10 * 10)
+        for d in range(min(conocidas), hasta + 1, 10):
             c = decadas.get(d)
+            # En el celular se ven solo los dos últimos dígitos, una línea por siglo.
+            etq = f'<span class="aa">{str(d)[:2]}</span>{str(d)[2:]}'
             if c:
-                botones_dec.append(f'<button type="button" data-decada="{d}" aria-pressed="false" aria-label="Década de {d}, {c} {"pieza" if c == 1 else "piezas"}">{d}</button>')
+                b_ = f'<button type="button" data-decada="{d}" aria-pressed="false" aria-label="Década de {d}, {c} {"pieza" if c == 1 else "piezas"}">{etq}</button>'
             else:
-                botones_dec.append(f"<span>{d}</span>")
-    if None in decadas:
-        botones_dec.append('<button type="button" data-decada="sf" aria-pressed="false">Sin fecha</button>')
+                b_ = f'<span class="vacia" aria-label="Década de {d}, sin piezas">{etq}</span>'
+            filas.setdefault(d // 100, []).append(b_)
+        sf = '<button type="button" data-decada="sf" aria-pressed="false">Sin fecha</button>' if None in decadas else ""
+        ultimo = max(filas)
+        for siglo, bs in sorted(filas.items()):
+            botones_dec.append(f'<div class="fila"><span class="cent" aria-hidden="true">{siglo}</span>{"".join(bs)}{sf if siglo == ultimo else ""}</div>')
+    elif None in decadas:
+        botones_dec.append('<div class="fila"><button type="button" data-decada="sf" aria-pressed="false">Sin fecha</button></div>')
 
     tipos = "".join(
         f'<button type="button" data-tipo="{t}" aria-pressed="false">{plural} <small>{sum(f["tipo"] == t for f in fichas)}</small></button>'
