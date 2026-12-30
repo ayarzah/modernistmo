@@ -224,5 +224,181 @@
       "Nuevo edificio propiedad de la Cámara de Comercio · dibujo · Archivo Humberto Morán · con permiso"
     ],
     "notas": ""
+  },
+  {
+    "id": "0018",
+    "titulo": "álbum 1: Estado actual de la vivienda caribeña",
+    "tipo": "Fanzine",
+    "fecha": "2020",
+    "fecha_obra": "",
+    "origen": "Creado por mí",
+    "derechos": "Obra propia: CC BY-NC 4.0; la imagen satelital del afiche es de Google Earth y no está bajo esta licencia",
+    "autor": "Héctor Ayarza",
+    "papel": "Autor y editor",
+    "obra": "",
+    "lugar": "Isla Grande, Colón, Panamá",
+    "fuente": "",
+    "enlace": "",
+    "documento": "documentos/0018.pdf",
+    "descripcion": "Primer número del fanzine de arquitectura álbum. Ensayo fotográfico sobre la vivienda autoconstruida de Isla Grande.",
+    "ubicacion": "",
+    "formato": "",
+    "dimensiones": "",
+    "temas": [
+      "álbum",
+      "fanzine",
+      "MODERNISTMO",
+      "vivienda",
+      "arquitectura caribeña",
+      "autoconstrucción"
+    ],
+    "imagenes": [
+      "imagenes/0018-portada.jpg",
+      "imagenes/0018-1.jpg",
+      "imagenes/0018-2.jpg",
+      "imagenes/0018-3.jpg",
+      "imagenes/0018-4.jpg",
+      "imagenes/0018-5.jpg"
+    ],
+    "pies": [
+      "",
+      "Fanzine impreso, cerrado · Héctor Ayarza · CC BY-NC 4.0",
+      "Fanzine impreso, portada · Héctor Ayarza · CC BY-NC 4.0",
+      "Fanzine impreso, páginas 2 y 3 · Héctor Ayarza · CC BY-NC 4.0",
+      "Fanzine impreso, páginas 4 y 5 · Héctor Ayarza · CC BY-NC 4.0",
+      "Fanzine impreso, desplegado por el reverso · Héctor Ayarza · CC BY-NC 4.0"
+    ],
+    "notas": "Fanzine de una sola hoja de 11 × 17 pulgadas, doblada en ocho páginas, con el texto y un afiche de la isla en el reverso. Corrección de estilo: manusam. Texto fechado en enero de 2020.\n\nImagen satelital del afiche: Google Earth."
+  },
+  {
+    "id": "0019",
+    "titulo": "álbum 2: Paisajes Ornamentales",
+    "tipo": "Fanzine",
+    "fecha": "2020",
+    "fecha_obra": "",
+    "origen": "Creado por mí",
+    "derechos": "Obra propia: fotos, dibujos y edición, CC BY-NC 4.0; el texto es de Benito de Gracia, publicado en el fanzine bajo licencia CC BY-NC",
+    "autor": "Héctor Ayarza; Benito de Gracia",
+    "papel": "Fotos, dibujos y edición; texto",
+    "obra": "",
+    "lugar": "Panamá",
+    "fuente": "",
+    "enlace": "",
+    "documento": "documentos/0019.pdf",
+    "descripcion": "Segundo número del fanzine de arquitectura álbum. Condición actual de los bloques ornamentales en Panamá, con una propuesta para clasificarlos.",
+    "ubicacion": "",
+    "formato": "",
+    "dimensiones": "",
+    "temas": [
+      "álbum",
+      "fanzine",
+      "MODERNISTMO",
+      "bloque ornamental",
+      "movimiento moderno"
+    ],
+    "imagenes": [
+      "imagenes/0019-portada.jpg"
+    ],
+    "pies": [],
+    "notas": "Fanzine de una sola hoja de 11 × 17 pulgadas, doblada en ocho páginas, con el texto sobre una trama de bloques en el reverso. Fotos y dibujos de Héctor Ayarza. Texto de Benito de Gracia, fechado en enero de 2013. Investigación impulsada por José Isturaín en JiA.\n\nMás ejemplos, según el fanzine: paisajesornamentales.tumblr.com y #paisajesornamentales en Instagram."
+  },
+  {
+    "id": "0020",
+    "titulo": "álbum 3: #CanalZoneBusStops",
+    "tipo": "Fanzine",
+    "fecha": "2020",
+    "fecha_obra": "",
+    "origen": "Creado por mí",
+    "derechos": "Obra propia: CC BY-NC 4.0",
+    "autor": "Héctor Ayarza",
+    "papel": "Autor y editor",
+    "obra": "",
+    "lugar": "Antigua Zona del Canal, Panamá",
+    "fuente": "",
+    "enlace": "",
+    "documento": "documentos/0020.pdf",
+    "descripcion": "Tercer número del fanzine de arquitectura álbum. Condición actual de las paradas de buses de la antigua Zona del Canal, con fotos georreferenciadas y un mapa.",
+    "ubicacion": "",
+    "formato": "",
+    "dimensiones": "",
+    "temas": [
+      "álbum",
+      "fanzine",
+      "MODERNISTMO",
+      "paradas de buses",
+      "Zona del Canal",
+      "espacio público"
+    ],
+    "imagenes": [
+      "imagenes/0020-portada.jpg"
+    ],
+    "pies": [],
+    "notas": "Fanzine de una sola hoja de 11 × 17 pulgadas, doblada en ocho páginas, con el texto y un mapa en el reverso. Texto fechado en junio de 2020, cuando el autor había mapeado 101 paradas. Muestra paradas de Diablo, Corozal, La Boca, Cárdenas, Davis, Clayton y Ancón.\n\nMás ejemplos, según el fanzine: czbs.tumblr.com y #canalzonebusstops en Instagram."
+  },
+  {
+    "id": "0021",
+    "titulo": "álbum 4: Vivienda para oficiales - Clayton",
+    "tipo": "Fanzine",
+    "fecha": "2021",
+    "fecha_obra": "1942-1945",
+    "origen": "Creado por mí",
+    "derechos": "Obra propia: CC BY-NC 4.0; las fotos históricas del interior (1959) y de la fachada (finales de los años 60) son de terceros",
+    "autor": "Héctor Ayarza",
+    "papel": "Autor y editor",
+    "obra": "",
+    "lugar": "Clayton, Ciudad de Panamá",
+    "fuente": "",
+    "enlace": "",
+    "documento": "documentos/0021.pdf",
+    "descripcion": "Cuarto número del fanzine de arquitectura álbum. Viviendas para oficiales de la Segunda Guerra Mundial en Clayton, hoy Ciudad del Saber.",
+    "ubicacion": "",
+    "formato": "",
+    "dimensiones": "",
+    "temas": [
+      "álbum",
+      "fanzine",
+      "MODERNISTMO",
+      "vivienda militar",
+      "Clayton",
+      "Ciudad del Saber",
+      "Zona del Canal"
+    ],
+    "imagenes": [
+      "imagenes/0021-portada.jpg"
+    ],
+    "pies": [],
+    "notas": "Fanzine de una sola hoja de 11 × 17 pulgadas, doblada en ocho páginas, con un afiche de planos y modelo 3D en el reverso. Fotografías actuales del autor, 2018 y 2019.\n\nLa cita y la foto del interior de 1959 provienen de Guarding the Gates, de Susan I. Enscore y otros (2000). La foto de finales de los años 60 es de fuente desconocida."
+  },
+  {
+    "id": "0022",
+    "titulo": "álbum 5: Estaciones de gasolina del Movimiento Moderno",
+    "tipo": "Fanzine",
+    "fecha": "2022",
+    "fecha_obra": "1944-1964",
+    "origen": "Creado por mí",
+    "derechos": "Obra propia: edición, CC BY-NC 4.0; las imágenes de época no están bajo esta licencia: el editor las considera de dominio público",
+    "autor": "Héctor Ayarza",
+    "papel": "Editor",
+    "obra": "",
+    "lugar": "Ciudad de Panamá",
+    "fuente": "",
+    "enlace": "",
+    "documento": "documentos/0022.pdf",
+    "descripcion": "Quinto número del fanzine de arquitectura álbum. Seis estaciones de gasolina modernas, reunidas a partir de planos y fotos de época.",
+    "ubicacion": "",
+    "formato": "",
+    "dimensiones": "",
+    "temas": [
+      "álbum",
+      "fanzine",
+      "MODERNISTMO",
+      "estaciones de gasolina",
+      "movimiento moderno"
+    ],
+    "imagenes": [
+      "imagenes/0022-portada.jpg"
+    ],
+    "pies": [],
+    "notas": "Fanzine de una sola hoja de 11 × 17 pulgadas, doblada en ocho páginas, con un fotomontaje de la estación Conoco en el reverso. Estaciones: Gulf, 5 de Mayo, de Virgilio Sosa y Edwin Fábrega (1959); estación de servicio en La Exposición, de Guillermo De Roux y Ricardo J. Bermúdez (1944); Shell, Vía España, de James Durling (sin fecha); Paitilla, de Virgilio Sosa (1964); Carbonell, Las Sabanas, de Rafael Pérez Molina (1953), y Conoco, Los Ángeles, de Virgilio Sosa y Edwin Fábrega (1962).\n\nFuentes citadas en el fanzine: revista Ingeniería y Arquitectura, núms. 3 (1944), 45 (1953), 91 (1960) y 104 (1962)."
   }
 ]

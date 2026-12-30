@@ -47,13 +47,14 @@ DERECHOS = ["Obra propia", "Dominio público", "Con permiso", "Licencia de la fu
 PUBLICABLES = DERECHOS[:4]
 
 TIPOS = [("Plano", "Planos"), ("Foto", "Fotos"), ("Documento", "Documentos"),
-         ("Libro", "Libros"), ("Expediente", "Expedientes")]
+         ("Libro", "Libros"), ("Fanzine", "Fanzines"), ("Expediente", "Expedientes")]
 
 DIBUJOS = {
     "Foto": '<path class="h" d="M34 24h132v104H34z"/><path class="p" d="M44 34h112v76H44z"/><path d="M44 96l32-28 22 18 20-14 38 28"/>',
     "Plano": '<path class="h" d="M22 28h156v98H22z"/><path d="M28 34h144v86H28zM128 100h44M128 100v20M128 110h44"/><path d="M48 52h62v48H48zM80 52v28M48 80h20M92 80h18M80 100v-8"/>',
     "Libro": '<path class="h" d="M60 16h80v118H60z"/><path class="p" d="M60 16h12v118H60z"/><path d="M84 42h44M84 52h30"/>',
     "Documento": '<path class="h" d="M58 14h84v122H58z"/><path d="M70 34h42M70 50h60M70 60h60M70 70h60M70 80h48M70 98h60M70 108h34"/>',
+    "Fanzine": '<path class="h" d="M100 34L54 22v96l46 12z"/><path class="h" d="M100 34l46-12v96l-46 12z"/><path d="M62 40l30 8M62 52l30 8M108 52l30-8v30l-30 8z"/>',
     "Expediente": '<path class="p" d="M28 30h52l8 12h84v84H28z"/><path class="h" d="M38 36h124v60H38z"/><path class="h" d="M28 54h144v72H28z"/>',
 }
 
@@ -195,7 +196,7 @@ def galeria_botones(f, urls, pies, clase):
 
 
 def linea_corta(f):
-    pieza = {"Foto": "foto", "Plano": "plano", "Libro": "libro", "Documento": "documento", "Expediente": "expediente"}.get(f["tipo"], "pieza")
+    pieza = {"Foto": "foto", "Plano": "plano", "Libro": "libro", "Documento": "documento", "Fanzine": "fanzine", "Expediente": "expediente"}.get(f["tipo"], "pieza")
     if f["fecha_obra"] and f["fecha"] and anio(f) != anio(f, "fecha_obra"):
         return f'obra {f["fecha_obra"]} · {pieza} {f["fecha"]}'
     if f["fecha_obra"] and not f["fecha"]:
@@ -548,7 +549,7 @@ def construir():
 <h2>Fotos de edificios</h2><p>La ley permite fotografiar y publicar la fachada de un edificio vista desde un lugar público. Los interiores de un edificio protegido no entran en esa excepción.</p>
 <h2>Qué muestra el sitio</h2><p>Solo se ven las imágenes de las fichas con obra propia, dominio público, permiso o licencia de la fuente. Las demás muestran solo sus datos.</p>
 <p>Si eres autor o heredero de una pieza de este archivo y quieres que se corrija algo, escribe al responsable del archivo.</p></div></main>
-<main id="v-acerca" data-t="Acerca" hidden><div class="texto"><h1>Acerca del archivo</h1><p>Este archivo reúne material sobre arquitectura en Panamá: planos, fotografías, documentos, libros y expedientes de proyecto. Cada pieza tiene un número, una ficha y un lugar físico donde se guarda.</p><h2>Cómo se cataloga</h2><p>Cada ficha es un archivo de texto. Lo que no se sabe se deja vacío y aparece en la página de pendientes. Una fecha estimada se escribe con «ca.» delante; una atribución dudosa se explica en las notas.</p><h2>Qué se publica</h2><p>Solo material que puede ser público. Tener el objeto no equivale a tener sus derechos, así que cada ficha indica su situación.</p><h2>Si el sitio deja de actualizarse</h2><p>Las fichas están en texto simple y se pueden copiar completas. El catálogo también se descarga como <a href="{base}catalogo.csv">CSV</a> y <a href="{base}catalogo.json">JSON</a>. Con esos archivos, cualquier persona puede reconstruirlo.</p></div></main>
+<main id="v-acerca" data-t="Acerca" hidden><div class="texto"><h1>Acerca del archivo</h1><p>Este archivo reúne material sobre arquitectura en Panamá: planos, fotografías, documentos, libros, fanzines y expedientes de proyecto. Cada pieza tiene un número, una ficha y un lugar físico donde se guarda.</p><h2>Cómo se cataloga</h2><p>Cada ficha es un archivo de texto. Lo que no se sabe se deja vacío y aparece en la página de pendientes. Una fecha estimada se escribe con «ca.» delante; una atribución dudosa se explica en las notas.</p><h2>Qué se publica</h2><p>Solo material que puede ser público. Tener el objeto no equivale a tener sus derechos, así que cada ficha indica su situación.</p><h2>Si el sitio deja de actualizarse</h2><p>Las fichas están en texto simple y se pueden copiar completas. El catálogo también se descarga como <a href="{base}catalogo.csv">CSV</a> y <a href="{base}catalogo.json">JSON</a>. Con esos archivos, cualquier persona puede reconstruirlo.</p></div></main>
 <footer><p>Las obras de Héctor Ayarza en este archivo se publican bajo licencia <a href="https://creativecommons.org/licenses/by-nc/4.0/deed.es">CC BY-NC 4.0</a>. Las piezas de otros autores llevan sus propios derechos, indicados en cada ficha.</p></footer>
 <div id="visor" class="visor" hidden role="dialog" aria-modal="true" aria-label="Imágenes"><img id="visor-img" alt=""><p id="visor-pie" class="visor-pie" hidden></p><button type="button" id="visor-ant" class="visor-ant" aria-label="Imagen anterior">‹</button><button type="button" id="visor-sig" class="visor-sig" aria-label="Imagen siguiente">›</button><button type="button" id="visor-cerrar" class="visor-cerrar" aria-label="Cerrar">×</button></div>
 <nav class="decadas" aria-label="Décadas">{''.join(botones_dec)}</nav>
