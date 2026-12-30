@@ -179,7 +179,7 @@ def galeria(f):
         if not fotos:
             return caja
         urls, pies = [u for u, _ in fotos], [p for _, p in fotos] + [""]
-        return caja + '<h2 class="fotos-titulo">Fotos</h2>' + galeria_botones(f, urls, pies, " fotos-lector")
+        return caja + f'<h2 class="fotos-titulo">{"Fotos" if f["tipo"] in ("Fanzine", "Libro", "Foto") else "Imágenes"}</h2>' + galeria_botones(f, urls, pies, " fotos-lector")
     if not urls or not publicable(f):
         return f'<div class="galeria sola">{figura(f, True)}</div>'
     return galeria_botones(f, urls, pies, "")
@@ -471,7 +471,9 @@ def construir():
         datos = datos_ficha(f)
         notas = ""
         if f["notas"]:
-            notas = "<h2>Notas</h2>" + "".join(f"<p>{e(p.strip())}</p>" for p in re.split(r"\n\s*\n", f["notas"]) if p.strip())
+            notas = "<h2>Notas</h2>" + "".join(
+                f"<h3>{e(p.strip()[3:])}</h3>" if p.strip().startswith("## ") else f"<p>{e(p.strip())}</p>"
+                for p in re.split(r"\n\s*\n", f["notas"]) if p.strip())
         pie = ""
         if i > 0:
             pie += f'<a href="#pieza-{fichas[i - 1]["id"]}">Anterior: {e(fichas[i - 1]["titulo"])}</a>'
