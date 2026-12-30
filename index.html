@@ -72,7 +72,7 @@ footer{margin:auto;padding:24px max(16px,3vw) 48px;border-top:1px solid var(--pl
 .nueva h2.grupo{margin:28px 0 12px;padding-top:12px;border-top:1px solid var(--ln)}.papel{color:var(--sub)}
 .biblioteca .intro{color:var(--sub);max-width:66ch}.libros{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:32px 20px;margin-top:24px}
 .libros li{display:flex;flex-direction:column;gap:2px}.libros strong{font-weight:500;line-height:1.25;margin-top:10px}.libros span{color:var(--sub);font-size:15px}
-.fig.portada{aspect-ratio:2/3}.fig.portada img{width:100%;height:100%;object-fit:cover}
+.fig.portada{aspect-ratio:2/3}.fig.portada:has(img){background:none}.fig.portada img{width:100%;height:100%;object-fit:contain;object-position:left bottom}
 .pedir{align-self:flex-start;margin-top:8px;min-height:40px;padding:0 12px;background:none;border:1px solid var(--ink)}.pedir:hover{background:var(--pl)}
 .vacio{color:var(--sub);margin:24px 0}.solicitud{max-width:640px;margin-top:56px;padding:24px;background:var(--pl)}.solicitud h2{margin-top:0}.solicitud form>div,.solicitud .dos{margin-bottom:14px}
 .solicitud .enviar{min-height:44px;padding:0 18px;background:var(--ink);color:var(--bg);border:0}.solicitud .enviar:disabled{opacity:.45;cursor:not-allowed}.nota-form{color:var(--sub);margin:0}
