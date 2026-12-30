@@ -1,6 +1,17 @@
 [
   {
     "isbn": [
+      "9781616891534"
+    ],
+    "titulo": "Rural Studio at Twenty: Designing and Building in Hale County, Alabama",
+    "autor": "Andrew Freear y Elena Barthel, con Andrea Oppenheimer Dean",
+    "anio": "2014",
+    "editorial": "Princeton Architectural Press",
+    "portada": "imagenes/portadas/9781616891534.jpg",
+    "notas": "Fotografía: Timothy Hursley.\n\nFormato e ISBN-10: tapa blanda (paperback), ISBN-10 161689153X.\n\nTemática: arquitectura sostenible y comunitaria desarrollada durante dos décadas por los estudiantes del programa Rural Studio de la Universidad de Auburn en el condado de Hale, Alabama."
+  },
+  {
+    "isbn": [
       "9786586368208",
       "9788546903641"
     ],
@@ -19,5 +30,14 @@
     "editorial": "Editorial Universitaria de Panamá",
     "portada": "imagenes/portadas/gutierrez-1984-arquitectura-epoca-del-canal.jpg",
     "notas": "Panamá, EUPAN (Editorial Universitaria de Panamá), 1984. 375 páginas, 201 ilustraciones, mapas y planos, 26 cm. Texto en español. OCLC 11533172, según los catálogos de WorldCat y de la Biblioteca de Princeton.\n\nEstudio ilustrado de la arquitectura de la ciudad de Panamá, Colón y la Zona del Canal entre 1880 y 1914, con sus paralelos norteamericanos, franceses y caribeños. Reseñado en la Hispanic American Historical Review, vol. 68, núm. 1."
+  },
+  {
+    "isbn": [],
+    "titulo": "Arquitectura panameña: descripción e historia",
+    "autor": "Samuel A. Gutiérrez",
+    "anio": "1966",
+    "editorial": "Editorial Litográfica",
+    "portada": "imagenes/portadas/gutierrez-1966-arquitectura-panamena.jpg",
+    "notas": "379 páginas.\n\nEstructura y aportes principales:\n\nMarco indígena (Parte I): Sitúa las culturas locales (como Chiriquí, Coclé, Veraguas, Herrera y Los Santos) frente a los grandes focos americanos, abordando arte aborigen y vivienda primitiva (palafitos/tambos, barbacoas y bohíos).\n\nÉpoca colonial (Parte II): Clasifica las obras en civil, militar y religiosa —con énfasis en conjuntos como Panamá Viejo y el Casco Antiguo— detallando procesos constructivos, alteraciones, usos y estado de conservación.\n\nTransición y siglo XX (Parte III): Resume el paso posterior a 1903 y la influencia francesa de finales del siglo XIX, junto con fichas breves de arquitectos, edificios vigentes, casas de inquilinato y chalets urbanos."
   }
 ]
